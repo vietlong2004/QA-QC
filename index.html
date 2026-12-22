@@ -82,8 +82,8 @@ nav svg,.tile svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-wi
 .clrow{border-bottom:1px solid var(--line);padding:8px 0}.clrow .row{margin-top:6px}.clrow button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;color:var(--mut)}
 .clrow button.on.ok{background:var(--ok);color:#fff}.clrow button.on.no{background:var(--bad);color:#fff}
 .a4 table.sm{font-size:.82em}.a4 th{border:1px solid #000;padding:4px 2px;text-align:center}.a4 table.sm td{padding:3px 2px;word-break:break-word}
-.backbtn{margin-bottom:8px}#reg .aerr{color:var(--bad);font-weight:700;min-height:20px;margin-top:8px}#reg{position:fixed;inset:0;z-index:28;overflow:auto;background:var(--bg)}#reg[hidden]{display:none}
-.regbox{max-width:480px;margin:0 auto;padding-bottom:30px}.reghead{background:linear-gradient(135deg,#12324a,#d35400);color:#fff;padding:calc(34px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 26px 26px}.reghead h1{margin:0;font-size:28px}.reghead p{margin:4px 0 0}#rf,#af{padding:14px 18px}#reg .regbox>.card{margin:14px 18px}#reg .regbox>.btn{display:block;width:calc(100% - 36px);margin:10px 18px}
+.backbtn{margin-bottom:8px}#sheet .aerr,#reg .aerr{color:var(--bad);font-weight:700;min-height:20px;margin-top:8px}#reg{position:fixed;inset:0;z-index:28;overflow:auto;background:var(--bg)}#reg[hidden]{display:none}
+.regbox{max-width:480px;margin:0 auto;padding-bottom:30px}.reghead{background:linear-gradient(135deg,#12324a,#d35400);color:#fff;padding:calc(34px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 26px 26px}.reghead h1{margin:0;font-size:28px}.reghead p{margin:4px 0 0}#rf,#af,#reg #pf{padding:14px 18px}#reg .regbox>.card{margin:14px 18px}#reg .regbox>.btn{display:block;width:calc(100% - 36px);margin:10px 18px}
 .hero{display:grid;grid-template-columns:1fr auto;gap:10px;background:linear-gradient(135deg,#12324a 0%,#1d4e6b 55%,#d35400 140%);color:#fff;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 8px 22px #12324a40}
 .hero h1{margin:4px 0 0;font-size:23px;line-height:1.2}.hero p{margin:2px 0 0;opacity:.85}.hero small{opacity:.85}
 .ring{width:88px;height:88px;border-radius:50%;background:radial-gradient(#173f59 58%,transparent 59%),conic-gradient(#ffb020 calc(var(--p)*1%),#ffffff33 0);display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:21px}.ring small{font-size:11px}
@@ -239,8 +239,9 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.09';
-const LOG=[['1.09','22/12/2026','Đăng nhập bằng số điện thoại, cấp quyền, dùng chung dữ liệu khi nối máy chủ'],
+const VER='1.10';
+const LOG=[['1.10','22/12/2026','Đổi tên, đổi mật khẩu, cấp lại mật khẩu cho thành viên; người đăng ký đầu tiên là chỉ huy trưởng'],
+['1.09','22/12/2026','Đăng nhập bằng số điện thoại, cấp quyền, dùng chung dữ liệu khi nối máy chủ'],
 ['1.08','22/12/2026','Bỏ dữ liệu ví dụ; bấm chuột phải, phím tắt; sắp lại màn hình máy tính và điện thoại; sửa một số lỗi hiển thị'],
 ['1.07','22/12/2026','Ô ký chia đều, chọn người ký; căn đủ trang A4; kiểm tra lỗi, tìm việc, nhân bản, sao lưu; menu kéo dãn, đổi màu; bản chạy không cần mạng'],
 ['1.06','22/12/2026','Thêm phần Hạ tầng & cảnh quan; nút quay lại nổi bật; mọi phiếu xuất PDF, chia sẻ, in A4; tự đánh số phiếu; giao diện máy tính'],
@@ -1070,7 +1071,7 @@ const API={
  async me(){
   if(!LIVE){const d=demo();return d.users.find(u=>u.id===d.cur)||null}
   if(!sess)return null;
-  try{const a=await rest('qc_profiles?select=*&id=eq.'+sess.user.id);online=true;const u=a[0]?{id:a[0].id,phone:a[0].phone,hoTen:a[0].ho_ten,role:a[0].role}:null;jset('qc_me',u);return u}
+  try{const a=await rest('qc_profiles?select=*&id=eq.'+sess.user.id);online=true;const u=a[0]?{id:a[0].id,phone:a[0].phone,hoTen:a[0].ho_ten,role:a[0].role,phaiDoi:a[0].phai_doi}:null;jset('qc_me',u);return u}
   catch(e){if(offline(e)){online=false;return jget('qc_me')}if(e.expired)return null;throw e}},
  async login(phone,pass){
   if(!LIVE){const d=demo(),u=d.users.find(x=>x.phone===phone);if(!u)throw new Error('Số điện thoại chưa đăng ký trên máy này');d.cur=u.id;jset('qc_demo',d);return u}
@@ -1080,6 +1081,13 @@ const API={
   const b=await authCall('signup',{email:phone+'@qccongtruong.app',password:pass,data:{phone,ho_ten:name}});
   if(!b.access_token)throw new Error('Máy chủ còn bật xác nhận thư. Cần tắt mục Confirm email rồi đăng ký lại.');
   setSess(b);return API.me()},
+ async rename(id,ten){if(!LIVE){const d=demo();d.users.find(u=>u.id===id).hoTen=ten;jset('qc_demo',d);return}await rest('rpc/qc_doi_ten',{method:'POST',body:{p_id:id,p_ten:ten}})},
+ async password(old,neu){if(!LIVE){const d=demo();delete d.users.find(u=>u.id===d.cur).phaiDoi;jset('qc_demo',d);return}
+  setSess(await authCall('token?grant_type=password',{email:ME.phone+'@qccongtruong.app',password:old}).catch(e=>{throw e.status===400?new Error('Mật khẩu cũ chưa đúng'):e}));
+  const r=await fetch(BASE+'/auth/v1/user',{method:'PUT',headers:{apikey:CFGM.key,Authorization:'Bearer '+sess.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:neu})});
+  if(!r.ok){const b=await r.json().catch(()=>({}));throw new Error(/different from the old/i.test(b.msg||b.message||'')?'Mật khẩu mới phải khác mật khẩu cũ':b.msg||b.message||'Máy chủ chưa đổi được mật khẩu')}
+  await rest('rpc/qc_da_doi_mk',{method:'POST',body:{}})},
+ async reset(id){if(!LIVE){const d=demo();d.users.find(u=>u.id===id).phaiDoi=true;jset('qc_demo',d);return '(bản xem thử không đặt mật khẩu)'}return rest('rpc/qc_cap_lai_mk',{method:'POST',body:{p_id:id}})},
  async logout(){
   if(!LIVE){const d=demo();d.cur=null;jset('qc_demo',d);return}
   try{await sync()}catch(e){}setSess(null);jset('qc_me',null)},
@@ -1139,6 +1147,7 @@ function loginScreen(reg){
  <div class="aerr" id="a_err" role="alert"></div>
  <button class="btn pri wide">${reg?'Đăng ký':'Đăng nhập'}</button>
  <button type="button" class="btn wide" id="a_sw">${reg?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký'}</button>
+ ${reg?'':'<div class="mut">Quên mật khẩu? Nhắn chỉ huy trưởng cấp lại.</div>'}
  ${LIVE?'':'<div class="mut">Bản xem thử: chưa nối máy chủ, tài khoản chỉ nằm trên máy này và mật khẩu chưa được kiểm tra.</div>'}
  <div class="mut ver">v${VER} · Tác giả: ${esc(S.cfg.tac_gia)}</div></form>`);
  $('#a_sw').onclick=()=>loginScreen(!reg);
@@ -1154,14 +1163,31 @@ function waitScreen(){
 function enter(u){
  if(!u){ME=null;return loginScreen()}
  ME=u;if(!['qc','chihuy'].includes(u.role))return waitScreen();
+ if(u.phaiDoi)return mustChange();
  S.user={...S.user,ten:u.hoTen,sdt:u.phone,cv:VAI[u.role],date:S.user?.date||today()};save();$('#reg').hidden=true;render();sync()}
 async function logout(){await API.logout();ME=null;drawer(false);goHome();loginScreen()}
+const meBtns=()=>`<div class="tiles c2" style="margin:8px 0"><button class="btn" data-acc="ten" data-id="${esc(ME.id)}">Đổi tên</button><button class="btn" data-acc="mk">Đổi mật khẩu</button></div><button class="btn wide" data-a="logout">Đăng xuất</button>`;
+let USERS=[];
 async function accounts(){
  drawer(false);
- if(ME?.role!=='chihuy'){open_(`<h2>Tài khoản của tôi</h2><div class="card"><b>${esc(ME?.hoTen)}</b><div class="mut">${esc(ME?.phone)} · ${VAI[ME?.role]}</div></div><button class="btn wide" data-a="logout">Đăng xuất</button>`);return}
- let L;try{L=await API.users()}catch(e){return toast(offline(e)?'Cần có mạng để xem tài khoản':e.message)}
- open_(`<h2>Tài khoản (${L.length})</h2>${L.map(u=>`<div class="card"><b>${esc(u.hoTen)}</b><div class="mut">${esc(u.phone)}</div>${u.id===ME.id?`<div>${VAI[u.role]} (tôi)</div>`:`<select data-role="${esc(u.id)}" aria-label="Quyền của ${esc(u.hoTen)}">${Object.entries(VAI).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select>`}</div>`).join('')}
- <div class="mut">${LIVE?(online?'Đã nối máy chủ'+(lastSync?' · đồng bộ lúc '+lastSync:''):'Đang mất mạng'):'Bản xem thử, chưa nối máy chủ'}</div><button class="btn wide" data-a="logout">Đăng xuất</button>`)}
+ if(ME?.role!=='chihuy'){USERS=[ME];open_(`<h2>Tài khoản của tôi</h2><div class="card"><b>${esc(ME?.hoTen)}</b><div class="mut">${esc(ME?.phone)} · ${VAI[ME?.role]}</div></div>${meBtns()}`);return}
+ try{USERS=await API.users()}catch(e){return toast(offline(e)?'Cần có mạng để xem tài khoản':e.message)}
+ open_(`<h2>Tài khoản (${USERS.length})</h2><div class="card"><b>${esc(ME.hoTen)}</b><div class="mut">${esc(ME.phone)} · ${VAI[ME.role]} (tôi)</div></div>${meBtns()}${USERS.filter(u=>u.id!==ME.id).map(u=>`<div class="card"><b>${esc(u.hoTen)}</b><div class="mut">${esc(u.phone)}</div><select data-role="${esc(u.id)}" aria-label="Quyền của ${esc(u.hoTen)}">${Object.entries(VAI).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select><div class="tiles c2" style="margin-top:8px"><button class="btn" data-acc="ten" data-id="${esc(u.id)}">Đổi tên</button><button class="btn" data-acc="cap" data-id="${esc(u.id)}">Cấp lại mật khẩu</button></div></div>`).join('')}
+ <div class="mut">${LIVE?(online?'Đã nối máy chủ'+(lastSync?' · đồng bộ lúc '+lastSync:''):'Đang mất mạng'):'Bản xem thử, chưa nối máy chủ'}</div>`)}
+const why=e=>offline(e)?'Không có mạng, chưa làm được':e.message;
+function renameForm(id){const u=id===ME.id?ME:USERS.find(x=>x.id===id);
+ open_(`<h2>Đổi tên</h2><form id="nf"><label for="n_ten">Họ và tên</label><input id="n_ten" value="${esc(u.hoTen)}"><button class="btn pri wide" style="margin-top:12px">Lưu tên</button></form>`);
+ $('#nf').onsubmit=async e=>{e.preventDefault();const t=$('#n_ten').value.trim();if(!t)return toast('Nhập họ và tên');
+  try{await API.rename(id,t);u.hoTen=t;if(id===ME.id){ME.hoTen=t;S.user.ten=t;save();render()}close_();toast('Đã đổi tên')}catch(x){toast(why(x))}}}
+const pwFields=`<label for="p_cu">Mật khẩu đang dùng</label><input id="p_cu" type="password" autocomplete="current-password"><label for="p_moi">Mật khẩu mới (từ 6 ký tự)</label><input id="p_moi" type="password" autocomplete="new-password"><label for="p_lai">Nhập lại mật khẩu mới</label><input id="p_lai" type="password" autocomplete="new-password"><div class="aerr" id="p_err" role="alert"></div>`;
+function pwSubmit(done){$('#pf').onsubmit=async e=>{e.preventDefault();const [o,n,l]=['#p_cu','#p_moi','#p_lai'].map(q=>$(q).value),err=m=>$('#p_err').textContent=m;
+ if(!o)return err('Nhập mật khẩu đang dùng');if(n.length<6)return err('Mật khẩu mới phải từ 6 ký tự');if(n!==l)return err('Hai mật khẩu mới chưa giống nhau');if(n===o)return err('Mật khẩu mới phải khác mật khẩu cũ');
+ try{await API.password(o,n);ME.phaiDoi=false;jset('qc_me',ME);toast('Đã đổi mật khẩu');done()}catch(x){err(why(x))}}}
+function pwForm(){open_(`<h2>Đổi mật khẩu</h2><form id="pf">${pwFields}<button class="btn pri wide" style="margin-top:12px">Đổi mật khẩu</button></form>`);pwSubmit(close_)}
+function mustChange(){authBox('Đặt mật khẩu mới trước khi dùng',`<form id="pf">${pwFields}<button class="btn pri wide">Đổi mật khẩu và vào app</button><button type="button" class="btn wide" id="p_out">Đăng xuất</button></form>`);$('#p_out').onclick=logout;pwSubmit(()=>enter(ME))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;const id=b.dataset.id;
+ if(b.dataset.acc==='ten')renameForm(id);else if(b.dataset.acc==='mk')pwForm();
+ else{const u=USERS.find(x=>x.id===id);ask(`Cấp lại mật khẩu cho ${u.hoTen}?`,'Cấp lại',async()=>{try{const p=await API.reset(id);open_(`<h2>Đã cấp lại mật khẩu</h2><div class="card">${esc(u.hoTen)} · ${esc(u.phone)}<div>Mật khẩu tạm: <b>${esc(p)}</b></div><div class="mut">Khi đăng nhập, app sẽ bắt đổi mật khẩu mới.</div></div>`)}catch(x){toast(why(x))}})}});
 document.addEventListener('change',async e=>{const id=e.target.dataset?.role;if(!id)return;try{await API.setRole(id,e.target.value);toast('Đã đổi quyền')}catch(x){toast(x.message)}});
 let queueT;
 window.queueSync=()=>{if(LIVE){clearTimeout(queueT);queueT=setTimeout(sync,2500)}};
