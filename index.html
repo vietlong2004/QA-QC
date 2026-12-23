@@ -244,6 +244,7 @@ html.khoa,html.khoa body{overflow:hidden;overscroll-behavior:none}
 input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0}input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
 #pvBody{overscroll-behavior:contain}
 @media(pointer:coarse) and (max-width:899px){#sheetIn h2{cursor:auto;touch-action:auto}#sheetIn{transform:none!important}}
+.a4{overflow-wrap:break-word}.a4 img,.a4 table{max-width:100%}.a4 .sotrang{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:10pt;margin:0}
 .card.k-cv{border-left:6px solid #c75000}.card.k-vl{border-left:6px solid #1763c6}.card.k-bt{border-left:6px solid #00796b}
 #main .card h3{font-size:16px}.nhay{outline:4px solid #ffc400}
 .tools button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
@@ -322,9 +323,9 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.21';
+const VER='1.22';
 const TAC_GIA='Lê Việt Long',BAN_QUYEN='Tác giả & bản quyền: Lê Việt Long · 0943889123';
-const LOG=[['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
+const LOG=[['1.22','23/12/2026','Chặn giờ mời không trước giờ nghiệm thu; bỏ hồ sơ của việc đã xóa; phân trang A4 có số trang'],['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
 ['1.14','23/12/2026','Chức danh và duyệt đăng ký; bản quyền; bảng di chuyển được; nút Lưu; bảng tích công tác đạt'],
 ['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
 ['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QC; thông báo; bảng theo dõi công tác đạt'],
@@ -450,8 +451,8 @@ function moPhieu(id,k,pdf){const t=obj(id);if(!canSee(t))return noRight('Anh/ch�
  if(k=='gm'||k=='cl')preview([id],k);else xemLai(id,k);
  if(pdf){let n=0;const h=setInterval(()=>{const x=document.querySelector('#pv.on #pvBot [data-a=pdf]');if(x&&$('#pvBody').children.length){clearInterval(h);x.click()}else if(++n>40)clearInterval(h)},250)}}
 function khoDS(){const out=[];
- for(const d of S.docs){if(!d.luu&&!d.steps.every(Boolean))continue;const t=d.vl?null:S.tasks.find(x=>x.id==d.task),o=d.vl||t;if(o?!canSee(o):!isQL())continue;
-  out.push({g:d.vl?'vl':'cv',t,d,ten:d.name,ngay:d.luu||d.date,phu:t?place(t):d.vl?.so||'',tim:[d.name,d.vl?.so,t?.so,t?.pyc,t&&place(t),t?.block,t?.hm].join(' '),html:(d.vl?tools(d.id):t?boHoSo(t,d):'')+(isQL()?`<button class="btn sm wide" data-a="molai" data-id="${d.id}">Đưa về Theo dõi hồ sơ</button>`:'')})}
+ for(const d of S.docs){if(moCoi(d)||(!d.luu&&!d.steps.every(Boolean)))continue;const t=d.vl?null:S.tasks.find(x=>x.id==d.task),o=d.vl||t;if(o?!canSee(o):!isQL())continue;
+  out.push({g:d.vl?'vl':'cv',t,d,ten:d.name,ngay:d.luu||d.date,phu:t?place(t):d.vl?.so||'',tim:[d.name,d.vl?.so,t?.so,t?.pyc,t&&place(t),t?.block,t?.hm].join(' '),html:(d.vl?tools(d.id):t?boHoSo(t,d):'')+(isQL()?`<button class="btn sm wide" data-a="molai" data-id="${d.id}">Đưa về Theo dõi hồ sơ</button><button class="btn sm wide danger" data-a="ddel" data-id="${d.id}">Xóa khỏi kho</button>`:'')})}
  for(const p of S.pours){if(!canSee(p))continue;out.push({g:'bt',blk:p.hm,ten:p.ck||'Đợt đổ bê tông',ngay:p.date,phu:[p.hm,p.mac,p.cc].filter(Boolean).join(' · '),tim:[p.so,p.ck,p.hm,p.vt,p.mac,p.cc].join(' '),html:`<div class="tiles c2">${tile('c-bl',I.doc,'Phiếu lấy mẫu',`data-a="pvp" data-id="${p.id}" data-v="lm"`)}${tile('c-or',I.list,'Phiếu theo dõi',`data-a="pvp" data-id="${p.id}" data-v="td"`)}</div>`})}
  return out.sort((a,b)=>(b.ngay+'').localeCompare(a.ngay))}
 function khoList(){const q=khongDau(khoQ.trim()),L=khoDS().filter(x=>(khoN=='all'||x.g==khoN)&&(!khoT||String(x.ngay).startsWith(khoT))&&(!q||khongDau(x.tim+' '+x.ten).includes(q)));
@@ -546,7 +547,7 @@ function view2(){
  if(sub==2) return head(0,c2name())+chips+`<label class="tile c-or" style="margin-bottom:12px">${I.up}Đưa mẫu mới vào<input type="file" hidden id="upTpl" accept=".docx,.doc,.xlsx,.xlsm,.pdf"></label>`+
   '<div class="cards tpl">'+Object.keys(TYPES).map(k=>{const L=S.tpls.filter(t=>t.type==k).sort((a,b)=>b.added-a.added);return L.length?L.map((t,i)=>`<div class="card"><small class="mut">📁 ${TYPES[k]}</small><h3>${esc(t.file)}</h3><div class="mut">${/\.(docx|xlsx)$/i.test(t.file)?(i?'Mẫu cũ, không dùng':'✔ Đang dùng để tự điền'):'Chỉ lưu và tải về, không tự điền'}</div><div class="tiles c2" style="margin:10px 0 0">${tile('c-gr',I.down,'Tải về',`data-a="tget" data-id="${t.id}"`)}${tile('c-rd',I.trash,'Xóa',`data-a="tdel" data-id="${t.id}"`)}</div></div>`).join(''):''}).join('')+'</div>'+
   `<button class="btn sm wide" data-a="trestore">Khôi phục các mẫu ban đầu</button><div class="card mut">Checklist, biên bản lấy mẫu bê tông và phiếu theo dõi đổ bê tông được dựng sẵn trong app, không thay ở kho này.</div><div class="card mut">Để mẫu .docx hoặc .xlsx mới tự điền được, gõ các ô này vào đúng chỗ trong mẫu:<br>{{du_an}} {{goi_thau}} {{dia_diem}} {{chu_dau_tu}} {{tvgs}} {{so_phieu}} {{doi_tuong}} {{vi_tri}} {{gio}} {{noi_lap}} {{ngay}} {{thang}} {{nam}} {{nha_thau}} {{chi_huy}} {{chuc_vu}} {{ma}} {{so}} {{nguoi_nhan}} {{gio_moi}} {{ngay_moi}} {{thang_moi}} {{nam_moi}}</div>`;
- return head(0,c2name())+chips+`<button class="btn pri wide" data-a="doc">＋ Tạo phiếu theo dõi</button>`+(S.docs.filter(d=>!d.luu).map(d=>{const n=d.steps.filter(Boolean).length,t=S.tasks.find(x=>x.id==d.task);return `<div class="card" data-did="${d.id}"><h3>${esc(d.name)}</h3><div class="mut">${vn(d.date)} · ${n}/5 bước</div><div class="bar"><div style="width:${n*20}%"></div></div>${STEPS.map((x,i)=>`<button class="step ${d.steps[i]?'on':''}" data-a="step" data-id="${d.id}" data-v="${i}" aria-pressed="${!!d.steps[i]}"><i>${d.steps[i]?'✓':''}</i>${i+1}. ${x}</button>`).join('')}<div class="tiles c3" style="margin:10px 0 0">${tile('c-gr',I.ok,'Lưu',`data-a="dsave"`)}${t?tile('c-or',I.print,'In / PDF',`data-a="pv" data-id="${t.id}"`):''}${tile('c-rd',I.trash,'Xóa phiếu',`data-a="ddel" data-id="${d.id}"`)}</div></div>`}).join('')||'<div class="card mut">Chưa có phiếu nào.</div>')+demoBar();
+ return head(0,c2name())+chips+`<button class="btn pri wide" data-a="doc">＋ Tạo phiếu theo dõi</button>`+(S.docs.filter(d=>!d.luu&&!moCoi(d)).map(d=>{const n=d.steps.filter(Boolean).length,t=S.tasks.find(x=>x.id==d.task);return `<div class="card" data-did="${d.id}"><h3>${esc(d.name)}</h3><div class="mut">${vn(d.date)} · ${n}/5 bước</div><div class="bar"><div style="width:${n*20}%"></div></div>${STEPS.map((x,i)=>`<button class="step ${d.steps[i]?'on':''}" data-a="step" data-id="${d.id}" data-v="${i}" aria-pressed="${!!d.steps[i]}"><i>${d.steps[i]?'✓':''}</i>${i+1}. ${x}</button>`).join('')}<div class="tiles c3" style="margin:10px 0 0">${tile('c-gr',I.ok,'Lưu',`data-a="dsave"`)}${t?tile('c-or',I.print,'In / PDF',`data-a="pv" data-id="${t.id}"`):''}${tile('c-rd',I.trash,'Xóa phiếu',`data-a="ddel" data-id="${d.id}"`)}</div></div>`}).join('')||'<div class="card mut">Chưa có phiếu nào.</div>')+demoBar();
 }
 let repLoc=null;
 /* ---------- Báo cáo khối lượng bê tông đầu vào ---------- */
@@ -594,6 +595,9 @@ function baoLoi(L){const box=$('#sheetIn');box.querySelector('.loibox')?.remove(
 /* so ngày giờ: trả về true nếu mốc sau sớm hơn mốc trước */
 const truoc=(d1,t1,d2,t2)=>!!d1&&!!d2&&(d2<d1||(d2===d1&&!!t1&&!!t2&&t2<t1));
 const loiNgay=(a,at,b,bt,tenA,tenB,sel,selT)=>truoc(a,at,b,bt)?[[b<a?sel:selT,`${tenB} (${b<a?vn(b):bt}) đang sớm hơn ${tenA} (${b<a?vn(a):at}). Chọn lại ${tenB}.`]]:[];
+function loiGioMoi(md,mt,d,t,sMoiT,sD,sT){const E=[];if(sMoiT&&!mt)E.push([sMoiT,'Chưa chọn Giờ mời.']);if(!t)E.push([sT,'Chưa chọn Giờ nghiệm thu dự kiến.']);
+ if(md&&d&&d<md)E.push([sD,`Ngày nghiệm thu dự kiến (${vn(d)}) đang trước Ngày mời (${vn(md)}). Chọn ngày nghiệm thu sau ngày mời.`]);
+ else if(md&&d===md&&mt&&t&&t<=mt)E.push([sT,`Giờ nghiệm thu dự kiến (${t}) phải sau Giờ mời (${mt}) vì cùng ngày ${vn(d)}. Chọn giờ muộn hơn hoặc đổi ngày nghiệm thu.`]);return E}
 const place=t=>[t.block,t.hm,t.tang,t.truc&&'trục '+t.truc,t.place].filter(Boolean).join(', ');
 const nowT=()=>new Date().toTimeString().slice(0,5);
 function taskForm(id,then='gm'){
@@ -644,7 +648,7 @@ function taskForm(id,then='gm'){
   v.nt=+q('nt').value||0;v.phan=ph;
   {const E=[];if(q('block')&&!v.block)E.push(['#k_block','Chưa chọn Block / Khối nhà.']);if(q('hm')&&!v.hm)E.push(['#k_hm','Chưa chọn Hạng mục.']);
    if(!v.name)E.push(['#k_name','Chưa có Nội dung nghiệm thu. Chọn đầu việc hoặc gõ nội dung.']);if(q('moiD')&&!v.moiD)E.push(['#k_moiD','Chưa chọn Ngày mời.']);if(q('date')&&!v.date)E.push(['#k_date','Chưa chọn Ngày nghiệm thu dự kiến.']);
-   E.push(...loiNgay(v.moiD,v.moiT,v.date,v.time,'Ngày mời','Ngày nghiệm thu dự kiến','#k_date','#k_time'));if(baoLoi(E))return}
+   E.push(...loiGioMoi(v.moiD,v.moiT,v.date,v.time,'#k_moiT','#k_date','#k_time'));if(baoLoi(E))return}
   v.date=v.date||today();v.moiD=v.moiD||today();
   if((!old||old.ct!==v.ct||old.hm!==v.hm||old.phan!==ph)&&(sai(ph,v.ct)||sai(ph,v.hm)))return void baoLoi([[sai(ph,v.ct)?'#k_ct':'#k_hm',ph==='ht'?'Phần Hoàn thiện không nhận sắt thép, ván khuôn, bê tông. Đổi đầu việc hoặc chọn phần Kết cấu ở trên.':'Phần Kết cấu không nhận công tác hoàn thiện. Đổi đầu việc hoặc chọn phần Hoàn thiện ở trên.']]);
   addDm('block',v.block);addDm('hm_'+ph,v.hm);addDm('ng_tvgs',v.nhan);addDm('ng_ktht',v.ktht);addDm('tang',v.tang);addDm('ct_'+ph,v.ct);try{localStorage.setItem('qc_last_block',v.block)}catch(e){}
@@ -731,7 +735,7 @@ function pyForm(id){
  const t=S.tasks.find(x=>x.id==id),prev=t.so||'';
  open_(`<h2>Phiếu yêu cầu BM-CVXD-01</h2><div class="mut">${esc(t.name)}</div><form id="f">${field('so','Số phiếu (tự đánh, sửa được)',soOf('pyccv',t,false))}${field('nguoi','Người yêu cầu',t.nguoi||nts()[t.nt]?.ong)}${field('cv','Chức vụ',t.cv||nts()[t.nt]?.cv)}
  ${two(field('date','Ngày nghiệm thu',t.date,'date'),field('time','Giờ',t.time,'time'))}<div class="row"><button type="button" class="btn" data-a="close">Hủy</button><button class="btn pri">Tạo phiếu</button></div></form>`);
- $('#f').onsubmit=e=>{e.preventDefault();for(const k of ['so','nguoi','cv','date','time'])t[k]=$('#x_'+k).value.trim();t.date=t.date||today();let so=t.so;if(!so||so==numFor('pyccv',t.id,false)){so=numFor('pyccv',t.id);t.so=prev}t.pyc=so;save();close_();render();makeFile('pyccv',t,dataFor(t,so))};
+ $('#f').onsubmit=e=>{e.preventDefault();if(baoLoi(loiGioMoi(t.moiD,t.moiT,$('#x_date').value,$('#x_time').value,null,'#x_date','#x_time')))return;for(const k of ['so','nguoi','cv','date','time'])t[k]=$('#x_'+k).value.trim();t.date=t.date||today();let so=t.so;if(!so||so==numFor('pyccv',t.id,false)){so=numFor('pyccv',t.id);t.so=prev}t.pyc=so;save();close_();render();makeFile('pyccv',t,dataFor(t,so))};
 }
 function bbForm(id){
  const t=S.tasks.find(x=>x.id==id),n=nts()[t.nt]||{},g=S.cfg.gs||{};
@@ -996,7 +1000,7 @@ function layout(t,host){
  const over=el=>el.scrollHeight>el.clientHeight+1;
  const oid=pvKind=='doc'?t.ref?.id||'':t.id,ek=pvKind=='doc'?t.ref?.k||'doc':pvKind;
  const B=edApply(pvKind=='doc'?t.blocks:({gm:blocks,cl:clBlocks,lm:lmBlocks,td:tdBlocks})[pvKind](t),oid,ek);
- for(const pt of[14,13.5,13,12.5,12,11.5,11,...(S.print.fit=='one'?[10.5,10,9.5,9,8.5]:[])]){const pg=make(pt);pg.innerHTML=B.join('');if(!over(pg)){if(S.print.bottom)pg.querySelector('[data-sign]')?.style.setProperty('margin-top','auto');return[pg]}pg.remove()}
+ for(const pt of[14,13.5,13,12.5,12,...(S.print.fit=='one'?[11.5,11,10.5,10,9.5,9,8.5]:[])]){const pg=make(pt);pg.innerHTML=B.join('');if(!over(pg)){if(S.print.bottom)pg.querySelector('[data-sign]')?.style.setProperty('margin-top','auto');return[pg]}pg.remove()}
  const paginate=pt0=>{const out=[make(pt0)];
  for(const h of B){let pg=out[out.length-1];pg.insertAdjacentHTML('beforeend',h);
   if(!over(pg))continue;
@@ -1007,7 +1011,11 @@ function layout(t,host){
    let cur=nx.lastElementChild;while(over(out.at(-1))&&cur.rows.length>2){const more=make(pt0),tb=cur.cloneNode(false),body=tb.appendChild(document.createElement('tbody')),rest=[];while(over(out.at(-1))&&cur.rows.length>2){rest.unshift(cur.rows[cur.rows.length-1]);cur.rows[cur.rows.length-1].remove()}body.append(head.cloneNode(true),...rest);more.appendChild(tb);out.push(more);cur=tb}
   }else{const tbl=el.previousElementSibling;if(el.matches('[data-sign]')&&tbl?.matches('table[data-split]')&&tbl.rows.length>6){const tb=tbl.cloneNode(false),body=tb.appendChild(document.createElement('tbody'));body.append(tbl.rows[0].cloneNode(true),...[...tbl.rows].slice(-3));nx.appendChild(tb)}if(el.matches('[data-sign]')&&pg.children.length>2&&el.previousElementSibling&&!el.previousElementSibling.matches('table'))nx.appendChild(el.previousElementSibling);nx.appendChild(el);out.push(nx)}}
  return out};
- let out=paginate(12);const small=paginate(11);if(small.length<out.length){out.forEach(p=>p.remove());out=small}else small.forEach(p=>p.remove());
+ const out=paginate(12);
+ /* tiêu đề mục không đứng một mình ở cuối trang */
+ const laTieuDe=e=>{if(!e||e.tagName!=='P')return false;const x=e.textContent.trim();return x.length>0&&x.length<110&&(/:$/.test(x)||/^(\d+\.|[a-zđ]\))\s/i.test(x)&&!!e.querySelector('b,strong')||e.classList.contains('b'))};
+ for(let i=0;i<out.length-1;i++){let n=0;while(out[i].children.length>1&&laTieuDe(out[i].lastElementChild)&&n++<3){const el=out[i].lastElementChild;out[i+1].prepend(el);if(over(out[i+1])){out[i].appendChild(el);break}}}
+ if(out.length>1)out.forEach((pg,i)=>{const f=document.createElement('div');f.className='sotrang';f.textContent=`Trang ${i+1}/${out.length}`;pg.appendChild(f)});
  if(S.print.bottom)out.at(-1).querySelector('[data-sign]')?.style.setProperty('margin-top','auto');
  return out;
 }
@@ -1126,7 +1134,7 @@ function problems(){
  for(const t of S.tasks){const add=(m,fix)=>out.push({t,m,fix});
   if(!t.block)add('Chưa chọn Block / Khối nhà','task');
   if(!t.hm)add('Chưa chọn Hạng mục','task');
-  if(t.moiD&&t.date<t.moiD)add('Ngày nghiệm thu '+vn(t.date)+' sớm hơn ngày mời '+vn(t.moiD),'task');
+  if(t.moiD&&(t.date<t.moiD||(t.date===t.moiD&&t.moiT&&t.time&&t.time<=t.moiT)))add('Giờ, ngày mời không trước giờ, ngày nghiệm thu dự kiến','task');
   if(t.status<2&&t.date<d)add('Quá ngày nghiệm thu dự kiến '+vn(t.date),'task');
   if(t.status==3&&!(t.cp||[]).length)add('Không đạt nhưng chưa có ảnh checklist','eval');
   if(t.status==2&&!t.cl?.some(x=>x.r))add('Đã đạt nhưng chưa chấm checklist','cl');
@@ -1194,7 +1202,7 @@ function ctxItems(el){
  const pid=el.closest('[data-pid]')?.dataset.pid,p=S.pours.find(x=>x.id==pid);
  if(p)return[p.ck,['Biên bản lấy mẫu',()=>preview([p.id],'lm')],['Phiếu theo dõi',()=>preview([p.id],'td')],['Sửa / thêm xe',()=>pourForm(p.id)],['Xóa',()=>ask('Xóa đợt đổ bê tông này?','Xóa',()=>{S.pours=S.pours.filter(x=>x!==p);save();render()})]];
  const did=el.closest('[data-did]')?.dataset.did,d=S.docs.find(x=>x.id==did);
- if(d)return[d.name,['Đánh dấu xong cả 5 bước',()=>{d.steps=[1,1,1,1,1];save();render()}],['Bỏ đánh dấu',()=>{d.steps=[0,0,0,0,0];save();render()}],['Xóa phiếu theo dõi',()=>ask('Xóa phiếu theo dõi này?','Xóa',()=>{S.docs=S.docs.filter(x=>x!==d);save();render()})]];
+ if(d)return[d.name,['Đánh dấu xong cả 5 bước',()=>{d.steps=[1,1,1,1,1];save();render()}],['Bỏ đánh dấu',()=>{d.steps=[0,0,0,0,0];save();render()}],['Xóa phiếu theo dõi',()=>ask('Xóa hồ sơ này? Đầu việc và biên bản không bị xóa.','Xóa',()=>{S.docs=S.docs.filter(x=>x!==d);save();render()})]];
  return[['Tạo việc mới',()=>taskForm(),'N'],['Tìm việc',findTask,'/'],['Quay lại',goBack,'B'],['Trang chủ',goHome,'H'],['Kiểm tra lỗi',()=>goTo({tab:0,screen:'check'}),'K'],['Tải Excel',excel,'E'],['Sao lưu dữ liệu',backup],['Giao diện',()=>goTo({tab:0,screen:'ui'})],['Phím tắt',keyHelp,'?']];
 }
 function ctxClose(){$('#ctx').hidden=true}
@@ -1535,7 +1543,8 @@ const _render=render;render=()=>{
  _render();bell();veNut();veChon();if(screen==='set'&&isCHT())members();
  $('#bLuu')?.remove();if(coLuu()){const b=document.createElement('button');b.id='bLuu';b.className='btn pri wide';b.textContent='💾 Lưu';$('#main').append(b)}};
 /* ----- phiếu lỗi: xóa, tạo lại ----- */
-const gone=t=>{if(t.status==3){S.gone=S.gone||{};S.gone[t.id]={status:3}}};
+const moCoi=d=>!!d.task&&!S.tasks.some(t=>t.id==d.task);
+const gone=t=>{S.docs=S.docs.filter(d=>d.task!=t.id);if(t.status==3){S.gone=S.gone||{};S.gone[t.id]={status:3}}};
 function redo(t){if(!t||t.status!=3)return;
  [...(t.photos||[]),...(t.cp||[])].forEach(fdel);gone(t);
  const n={...t,id:uid(),status:0,photos:[],date:today(),moiD:today(),moiT:nowT(),time:'',at:Date.now(),by:ME?.hoTen||'',byId:ME?.id||''};
