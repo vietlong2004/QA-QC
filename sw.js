@@ -1,4 +1,7 @@
-const C='qc-1.16',F=["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+const C='qc-1.17',F=["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;if(e.request.url.endsWith('config.js')){e.respondWith(fetch(e.request).then(r=>{const k=r.clone();if(r.ok)caches.open(C).then(c=>c.put(e.request,k));return r}).catch(()=>caches.match(e.request)));return}const luoi=fetch(e.request.url,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r});const cu=()=>caches.match(e.request,{ignoreSearch:true});e.respondWith(Promise.race([luoi,new Promise((_,x)=>setTimeout(x,3000))]).catch(()=>cu().then(r=>r||luoi)))});
+self.addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;
+const luu=r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r},cu=()=>caches.match(e.request,{ignoreSearch:true});
+if(e.request.url.endsWith('config.js')){e.respondWith(cu().then(r=>{const moi=fetch(e.request.url,{cache:'no-cache'}).then(luu);moi.catch(()=>0);return r||moi}));return}
+e.respondWith(cu().then(r=>r||fetch(e.request).then(luu)))});
