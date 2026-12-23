@@ -325,9 +325,9 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.25';
+const VER='1.26';
 const TAC_GIA='Lê Việt Long',BAN_QUYEN='Tác giả & bản quyền: Lê Việt Long · 0943889123';
-const LOG=[['1.25','23/12/2026','Mẫu checklist theo hạng mục; bấm In / xuất PDF mở xem trước; xếp lại trang chủ'],['1.24','23/12/2026','Việc hôm nay lên đầu nhóm; chừa chỗ ký ở biên bản; lọc kho theo ngày'],['1.23','23/12/2026','Gợi ý đầu việc theo hạng mục; điện thoại tự căn A4; chọn người ký trong phiếu nhập'],['1.22','23/12/2026','Chặn giờ mời không trước giờ nghiệm thu; bỏ hồ sơ của việc đã xóa; phân trang A4 có số trang'],['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
+const LOG=[['1.26','23/12/2026','Bỏ hàng tên thừa; tự điền tiêu chuẩn, số biên bản; thêm đầu việc'],['1.25','23/12/2026','Mẫu checklist theo hạng mục; bấm In / xuất PDF mở xem trước; xếp lại trang chủ'],['1.24','23/12/2026','Việc hôm nay lên đầu nhóm; chừa chỗ ký ở biên bản; lọc kho theo ngày'],['1.23','23/12/2026','Gợi ý đầu việc theo hạng mục; điện thoại tự căn A4; chọn người ký trong phiếu nhập'],['1.22','23/12/2026','Chặn giờ mời không trước giờ nghiệm thu; bỏ hồ sơ của việc đã xóa; phân trang A4 có số trang'],['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
 ['1.14','23/12/2026','Chức danh và duyệt đăng ký; bản quyền; bảng di chuyển được; nút Lưu; bảng tích công tác đạt'],
 ['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
 ['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QC; thông báo; bảng theo dõi công tác đạt'],
@@ -367,7 +367,11 @@ function tachXayTrat(){const d=S.dm;if(d.xt)return;d.xt=1;
  thay(d.ct_ht,'Công tác trát tường, cột',CT_TRAT);d.ct_ht=d.ct_ht.filter(x=>x!=='Công tác trát trần'||CT_TRAT.includes(x));
  if(!d.ct_ht.includes('Công tác xây tường'))d.ct_ht.unshift('Công tác xây tường');
  d.hm=[...new Set([...d.hm_tho,...d.hm_ht,...d.hm_hn||[]])]}
-fixDm();tachXayTrat();
+const THEM={
+ ct_tho:['thi công cọc','đập đầu cọc','lấp đất hố móng','đào đất tầng hầm','cốt thép sàn tầng hầm','ván khuôn sàn tầng hầm','đổ bê tông sàn tầng hầm','cốt thép dầm, sàn','ván khuôn dầm, sàn','đổ bê tông dầm, sàn','cốt thép cầu thang','ván khuôn cầu thang','đổ bê tông cầu thang','cốt thép sàn mái','ván khuôn sàn mái','đổ bê tông sàn mái'],
+ ct_ht:['xây tường bao','xây tường ngăn','xây bậc cầu thang, bậc tam cấp','xây hộp kỹ thuật','trát má cửa, gờ chỉ','lát nền WC','lát đá cầu thang, tam cấp','ốp đá mặt tiền','ốp đá thang máy','sơn lót','sơn hoàn thiện trong nhà','sơn hoàn thiện ngoài nhà','chống thấm sàn mái','chống thấm ban công, sê nô','ngâm thử nước chống thấm','lắp đặt khuôn cửa','lắp đặt vách kính mặt dựng','đi ống luồn dây điện âm tường, sàn','kéo dây, cáp điện','lắp đặt tủ điện','lắp đặt đèn, ổ cắm, công tắc điện','lắp đặt tiếp địa, chống sét','lắp đặt đường ống cấp nước','lắp đặt đường ống thoát nước','thử áp lực đường ống cấp nước','lắp đặt thiết bị vệ sinh']};
+function themViec(){const d=S.dm;if(d.them26)return;d.them26=1;for(const[k,L]of Object.entries(THEM))d[k]=[...new Set([...(d[k]||[]),...L.map(x=>'Công tác '+x)])]}
+fixDm();tachXayTrat();themViec();
 const dsNguoi=(k,f)=>[...new Set([...S.dm[k],...S.tasks.map(t=>t[f]).filter(Boolean)])].filter(x=>!S.dm.ng_an.includes(x));
 let dmTab='block',tdTab=0,trMode='d',trDate=today();
 let part='all',picked=new Set(),tab=0,filter='all',repDate=today(),tmr;
@@ -603,8 +607,8 @@ function loiGioMoi(md,mt,d,t,sMoiT,sD,sT){const E=[];if(sMoiT&&!mt)E.push([sMoiT
  else if(md&&d===md&&mt&&t&&t<=mt)E.push([sT,`Giờ nghiệm thu dự kiến (${t}) phải sau Giờ mời (${mt}) vì cùng ngày ${vn(d)}. Chọn giờ muộn hơn hoặc đổi ngày nghiệm thu.`]);return E}
 const place=t=>[t.block,t.hm,t.tang,t.truc&&'trục '+t.truc,t.place].filter(Boolean).join(', ');
 const nowT=()=>new Date().toTimeString().slice(0,5);
-const LIEN={'Móng':/mong|dao dat|be tong lot|dap nen|trac dac/,'Tầng hầm':/ham|be xlnt/,'Phần thân':/^(?!.*(mong|ham|xlnt|lot)).*(cot|vach|dam|san|be tong|van khuon)/,'Mái':/mai|^cong tac (cot thep|van khuon|do be tong)$/,
- 'Xây tường':/xay|lanh to/,'Trát':/trat/,'Ốp lát':/\bop\b|\blat\b|can nen|lang nen|trat lot|len chan/,'Sơn bả':/\bson\b|matit|trat lot/,'Chống thấm':/chong tham|lang nen/,'Cửa, vách kính':/cua|kinh|lan can/,'Điện':/\bdien\b/,'Nước':/cap thoat nuoc|thiet bi ve sinh/,
+const LIEN={'Móng':/mong|dao dat|be tong lot|dap nen|trac dac|\bcoc\b/,'Tầng hầm':/ham|be xlnt/,'Phần thân':/^(?!.*(mong|ham|xlnt|lot|mai)).*(cot|vach|dam|san|be tong|van khuon)/,'Mái':/mai|^cong tac (cot thep|van khuon|do be tong)$/,
+ 'Xây tường':/\bxay\b|lanh to/,'Trát':/trat/,'Ốp lát':/\bop\b|\blat\b|can nen|lang nen|trat lot|len chan/,'Sơn bả':/\bson\b|matit|trat lot/,'Chống thấm':/chong tham|lang nen|ngam thu/,'Cửa, vách kính':/cua|kinh|lan can/,'Điện':/\bdien\b|tiep dia|day, cap|ong luon/,'Nước':/cap thoat nuoc|thiet bi ve sinh|cap nuoc|thoat nuoc/,
  'Sân đường':/nen duong|cap phoi|be tong nhua|bo via|lat he/,'Thoát nước ngoài nhà':/thoat nuoc/,'Cấp nước ngoài nhà':/cap nuoc/,'Điện chiếu sáng ngoài nhà':/chieu sang/,'Cổng, tường rào':/tuong rao/,'Cây xanh, cảnh quan':/cay xanh|tham co/};
 function lienQuan(hm,ct){if(!hm)return true;const c=khongDau(ct);if(S.tasks.some(t=>t.hm===hm&&t.ct===ct))return true;const re=LIEN[hm];return re?re.test(c):c.includes(khongDau(hm))}
 /* ----- người ký: chọn ngay trong phiếu nhập ----- */
@@ -753,10 +757,22 @@ function pyForm(id){
  ${two(field('date','Ngày nghiệm thu',t.date,'date'),field('time','Giờ',t.time,'time'))}<div class="row"><button type="button" class="btn" data-a="close">Hủy</button><button class="btn pri">Tạo phiếu</button></div></form>`);
  $('#f').onsubmit=e=>{e.preventDefault();if(baoLoi(loiGioMoi(t.moiD,t.moiT,$('#x_date').value,$('#x_time').value,null,'#x_date','#x_time')))return;for(const k of ['so','nguoi','cv','date','time'])t[k]=$('#x_'+k).value.trim();t.date=t.date||today();let so=t.so;if(!so||so==numFor('pyccv',t.id,false)){so=numFor('pyccv',t.id);t.so=prev}t.pyc=so;save();close_();render();makeFile('pyccv',t,dataFor(t,so))};
 }
+/* Tiêu chuẩn theo đầu việc (tra cứu 23/12/2026) */
+const TC=[[/dao dat|dap dat|dap nen|dao, dap|lap dat ho mong/,['TCVN 4447:2012']],[/(be tong(?! nhua))|van khuon|cot thep/,['TCVN 4453:1995']],[/cot thep/,['TCVN 1651-1:2018','TCVN 1651-2:2018']],[/\bmong\b|\bcoc\b/,['TCVN 9361:2012']],
+ [/\bxay\b/,['TCVN 4085:2025']],[/trat/,['TCVN 9377-2:2012']],[/lat (nen|san|da)|lang|can nen/,['TCVN 9377-1:2012']],[/\bop\b/,['TCVN 9377-3:2012']],[/matit|\bson\b|bot ba/,['TCVN 5674:1992']],[/chong tham|ngam thu/,['TCVN 5718:1993']],
+ [/khuon cua|lap dat cua/,['TCVN 9366-1:2012','TCVN 9366-2:2012']],[/\bdien\b|day, cap|ong luon/,['TCVN 9208:2012']],[/tiep dia|chong set/,['TCVN 9358:2012']],[/cap thoat nuoc|cap nuoc|thoat nuoc|thiet bi ve sinh/,['TCVN 4519:1988']],
+ [/nen duong/,['TCVN 9436:2012']],[/cap phoi/,['TCVN 8859:2023']],[/be tong nhua/,['TCVN 13567-1:2022']],[/ho ga|cong thoat|cong, ho/,['TCVN 9113:2012','TCVN 4447:2012']]];
+const tenTron=t=>khongDau(t.ct||t.name||'').replace(/cong tac /g,'');
+const tieuChuan=t=>{const c=tenTron(t),ngoai=/ngoai nha/.test(c);return[...new Set(TC.filter(([re])=>re.test(c)&&!(ngoai&&re.source.includes('cap thoat'))).flatMap(x=>x[1]))].join('; ')};
+const VATLIEU=[[/cot thep/,/thep/],[/be tong/,/be tong|xi mang|cat|da 1|phu gia/],[/\bxay\b/,/gach|xi mang|cat|vua/],[/trat|lang|can nen/,/vua|xi mang|cat/],[/\bop\b|\blat\b/,/gach|da |keo dan|vua/],[/\bson\b|matit/,/son|bot ba|matit/],[/chong tham/,/chong tham|mang/],[/cua|kinh/,/cua|kinh|nhom/],[/thach cao/,/thach cao/],[/\bdien\b|day, cap|ong luon/,/cap dien|day dien|den|o cam|ong luon|tu dien/],[/nuoc|ve sinh/,/ong|thiet bi|van /]];
+function hoSoLien(t,k){const c=tenTron(t),re=VATLIEU.filter(([a])=>a.test(c)).map(x=>x[1]);if(!re.length)return[];
+ return S.docs.filter(d=>d.vl&&d.vl.k===k&&d.vl.so&&canSee(d.vl)&&(!t.date||d.date<=t.date)&&re.some(x=>x.test(khongDau(d.vl.t.name)+' '))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(d=>`${d.vl.so} ngày ${vn(d.date)} (${d.vl.t.name})`)}
+function canCu(t){const dot=/be tong/.test(tenTron(t))?S.pours.filter(p=>p.so&&p.hm===t.block&&(!t.date||p.date<=t.date)).slice(0,2).map(p=>`${p.so} ngày ${vn(p.date)}`):[];
+ return{tieu_chuan:tieuChuan(t),hop_dong:S.cfg.hopDong||'',bbvl:hoSoLien(t,'bbvt').join('; '),bbht:[...hoSoLien(t,'bblm'),...dot].join('; ')}}
 function bbForm(id){
  const t=S.tasks.find(x=>x.id==id),n=nts()[t.nt]||{},g=S.cfg.gs||{};
  const b=t.bb||{so:soOf('bbnt',t,false),gs1:t.nhan,gs1cv:g.gs1cv||'',gs2:'',gs2cv:'',nguoi:t.nguoi||n.ong,cv:t.cv||n.cv,nt2:'',nt2cv:'',bdd:t.date,bdt:t.time,ktd:t.date,ktt:'',ngay_yc:t.moiD||t.date,ban_ve:'',tieu_chuan:'',hop_dong:'',bbvl:'',bbht:'',hoan_cong:'',chat_luong:'',y_kien:'',kl:t.status==2?1:t.status==3?2:0};
- const F=(k,l,type)=>field(k,l,b[k],type);
+ const cc=t.bbTu?{}:canCu(t);const F=(k,l,type)=>field(k,l,b[k]||cc[k]||'',type);
  open_(`<h2>Biên bản nghiệm thu BM-CVXD-02</h2><div class="mut">${esc(t.name)} – ${esc(place(t))}</div><form id="f">${F('so','Biên bản số')}
  <h2>1. Thành phần nghiệm thu</h2>${two(F('gs1','Tư vấn giám sát 1'),F('gs1cv','Chức vụ'))}${two(F('gs2','Tư vấn giám sát 2'),F('gs2cv','Chức vụ'))}${two(F('nguoi','Nhà thầu 1'),F('cv','Chức vụ'))}${two(F('nt2','Nhà thầu 2'),F('nt2cv','Chức vụ'))}
  <h2>2. Thời gian</h2>${two(F('bdd','Ngày bắt đầu','date'),F('bdt','Giờ','time'))}${two(F('ktd','Ngày kết thúc','date'),F('ktt','Giờ','time'))}
@@ -764,10 +780,11 @@ function bbForm(id){
  <h2>4. Đánh giá</h2>${F('chat_luong','Về chất lượng','area')}${F('y_kien','Ý kiến khác','area')}
  <label for="x_kl">Kết luận</label><select id="x_kl">${['Chưa kết luận (ghi tay)','Đồng ý nghiệm thu','Không đồng ý nghiệm thu'].map((x,i)=>`<option value="${i}" ${b.kl==i?'selected':''}>${x}</option>`).join('')}</select>
  <div class="row"><button type="button" class="btn" data-a="close">Hủy</button><button class="btn pri">Lưu và tạo phiếu</button></div></form>`);
- $('#f').onsubmit=e=>{e.preventDefault();if(baoLoi(loiNgay($('#x_bdd').value,$('#x_bdt').value,$('#x_ktd').value,$('#x_ktt').value,'Ngày, giờ bắt đầu','Ngày, giờ kết thúc','#x_ktd','#x_ktt')))return;for(const k of Object.keys(b))b[k]=$('#x_'+k).value.trim();b.kl=+b.kl;t.bb=b;if(b.so==numFor('bbnt',t.id,false))numFor('bbnt',t.id);S.cfg.gs={gs1cv:b.gs1cv};save();close_();
+ for(const[k,h]of Object.entries({ban_ve:'Ghi số bản vẽ. Để trống thì viết tay',tieu_chuan:'App tự điền theo đầu việc, sửa được. Để trống thì viết tay',hop_dong:'Nhập 1 lần, lần sau app tự điền. Để trống thì viết tay',bbvl:'Tự lấy từ biên bản vật liệu đã lập. Chưa có thì viết tay',bbht:'Tự lấy từ biên bản lấy mẫu, đợt đổ đã lập. Chưa có thì viết tay',hoan_cong:'Có thì ghi số, ngày. Để trống thì viết tay',chat_luong:'Để trống thì viết tay',y_kien:'Để trống thì viết tay'}))$('#x_'+k).placeholder=h;
+ $('#f').onsubmit=e=>{e.preventDefault();if(baoLoi(loiNgay($('#x_bdd').value,$('#x_bdt').value,$('#x_ktd').value,$('#x_ktt').value,'Ngày, giờ bắt đầu','Ngày, giờ kết thúc','#x_ktd','#x_ktt')))return;for(const k of Object.keys(b))b[k]=$('#x_'+k).value.trim();b.kl=+b.kl;t.bb=b;t.bbTu=1;if(b.hop_dong)S.cfg.hopDong=b.hop_dong;if(b.so==numFor('bbnt',t.id,false))numFor('bbnt',t.id);S.cfg.gs={gs1cv:b.gs1cv};save();close_();
   makeFile('bbnt',t,bbData(t))};
 }
-function bbData(t){const b=t.bb,when=(d,h)=>`${h?h.replace(':','h'):'…..h…..'} ngày ${d?vn(d):'…../…../……'}`;
+function bbData(t){const b=t.bbTu?t.bb:{...t.bb,...Object.fromEntries(Object.entries(canCu(t)).filter(([k,v])=>v&&!t.bb[k]))},when=(d,h)=>`${h?h.replace(':','h'):'…..h…..'} ngày ${d?vn(d):'…../…../……'}`;
  return{...dataFor({...t,nguoi:b.nguoi,cv:b.cv},b.so),...b,chi_huy:b.nguoi,chuc_vu:b.cv,bd:when(b.bdd,b.bdt),kt:when(b.ktd,b.ktt),ngay_yc:vn(b.ngay_yc),kl_dat:b.kl==1?'☒':'☐',kl_khong:b.kl==2?'☒':'☐'}}
 /* ---------- Đợt đổ bê tông: nhập một lần, ra biên bản lấy mẫu và phiếu theo dõi ---------- */
 const num=v=>parseFloat(String(v).replace(',','.'))||0,total=p=>Math.round(p.rows.reduce((a,r)=>a+num(r.kl),0)*100)/100;
@@ -970,7 +987,7 @@ async function docBlocks(buf,who={}){
  for(const n of Object.keys(z.files).filter(n=>/^word\/header\d*\.xml$/.test(n))){const s=all(await xml(n),'t').map(x=>x.textContent).join('').trim();if(s){blocks.unshift(`<p class="code">${esc(s)}</p>`);break}}
  /* giữ phần ký liền một khối, chừa chỗ ký */
  let k=-1;blocks.forEach((h,i)=>{const x=h.replace(/<[^>]+>/g,'');if(i>blocks.length*.5&&/TƯ VẤN GIÁM SÁT|NHÀ THẦU|ĐẠI DIỆN/i.test(x)&&/^<(table|p class="cols")/.test(h))k=i});
- if(k>=0){const tail=blocks.splice(k);let room='';const d=document.createElement('div');d.innerHTML=tail[0];const e1=d.firstChild,o=e1.matches('p')?[...e1.children]:e1.rows?.length==1?[...e1.rows[0].cells]:null;if(o){room=`<div class="sign names" style="height:${SG.gap[S.print.gap][1]+30}px;align-items:flex-end;margin:0">${o.map((c,n)=>{const r=roleOf(c.textContent);const w=e1.querySelectorAll?.('col')[n]?.style.width;return `<div${w?` style="flex:0 0 ${w};margin-right:-5px"`:''}>${esc(kyName(r,who[r]))||'&nbsp;'}</div>`}).join('')}</div>`}blocks.push(`<div data-sign>${tail[0]}${room}${tail.slice(1).join('')}</div>`)}
+ if(k>=0){const tail=blocks.splice(k);let room='';const d=document.createElement('div');d.innerHTML=tail[0];const e1=d.firstChild,o=e1.matches('p')?[...e1.children]:e1.rows?.length==1?[...e1.rows[0].cells]:null;if(o&&o.every(c=>/^(TƯ VẤN|NHÀ THẦU|ĐẠI DIỆN|CHỦ ĐẦU TƯ|ĐƠN VỊ)/i.test(c.textContent.trim()))){room=`<div class="sign names" style="height:${SG.gap[S.print.gap][1]+30}px;align-items:flex-end;margin:0">${o.map((c,n)=>{const r=roleOf(c.textContent);const w=e1.querySelectorAll?.('col')[n]?.style.width;return `<div${w?` style="flex:0 0 ${w};margin-right:-5px"`:''}>${esc(kyName(r,who[r]))||'&nbsp;'}</div>`}).join('')}</div>`}blocks.push(`<div data-sign>${tail[0]}${room}${tail.slice(1).join('')}</div>`)}
  return blocks;
 }
 
