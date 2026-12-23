@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+<!-- QC Công trường. © Bản quyền: Lê Việt Long - 0943889123 -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -190,6 +191,13 @@ body.nc #bSet,body.nc [data-a=set]{display:none!important}
 @media screen{#prn{display:none}}
 html,body{touch-action:pan-x pan-y}
 #pvBody{touch-action:pan-x pan-y;cursor:grab}
+.sug{grid-auto-rows:40px;max-height:94px}.sug button{overflow:hidden}
+.keo{position:sticky;top:-2px;z-index:3;background:#e3e8ec;color:#44525c;text-align:center;font-size:12px;padding:6px;border-radius:8px;cursor:move;touch-action:none;user-select:none;margin-bottom:6px}#sheetIn h2{cursor:move;touch-action:none}
+i.do{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#d61f1f;color:#fff;font-style:normal;font-size:12px;font-weight:800;line-height:18px}
+#homeDuyet{background:#ffe5e5;border:2px solid #d61f1f;color:#8d0f0f;font-weight:800;margin-bottom:8px}#homeDuyet[hidden],#bDuyet[hidden]{display:none}
+#bLuu{margin:14px 0 4px}#xoaNhieu{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tich{display:flex;gap:8px;align-items:center;font-weight:700;margin:0 0 6px}.tich input{width:22px;height:22px}
+.cuon{overflow-x:auto;touch-action:pan-x pan-y}table.tr th:first-child{position:sticky;left:0;background:#fff;min-width:110px}table.tr td.v{text-align:center;min-width:76px}table.tr td.v b{color:#1f7a4d;font-size:16px}
+body.kt [data-a=pv],body.kt [data-a=pick],body.kt button[value=make],body.vp .cta,body.vp [data-a=eval],body.vp [data-a=invite],body.vp [data-a=new],body.vp [data-a=cl],body.vp [data-a=redo],body.vp [data-a=task],body.vp [data-a=dup],body.vp [data-a=del],body.vp [data-a=pour]{display:none!important}
 @media print{html,body{margin:0;padding:0;background:#fff}#prn .a4{width:210mm;height:296.6mm;transform:none!important;overflow:hidden;break-after:page}#prn .a4:last-child{break-after:auto}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
@@ -263,9 +271,11 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.13';
-const LOG=[['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
-['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QS; thông báo; bảng theo dõi công tác đạt'],
+const VER='1.14';
+const TAC_GIA='Lê Việt Long',BAN_QUYEN='Tác giả & bản quyền: Lê Việt Long · 0943889123';
+const LOG=[['1.14','23/12/2026','Chức danh và duyệt đăng ký; bản quyền; bảng di chuyển được; nút Lưu; bảng tích công tác đạt'],
+['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
+['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QC; thông báo; bảng theo dõi công tác đạt'],
 ['1.11','22/12/2026','Phân quyền thành viên; quản lý thành viên trong Cài đặt; nút gọn hơn'],
 ['1.10','22/12/2026','Đổi tên, đổi mật khẩu, cấp lại mật khẩu cho thành viên; người đăng ký đầu tiên là chỉ huy trưởng'],
 ['1.09','22/12/2026','Đăng nhập bằng số điện thoại, cấp quyền, dùng chung dữ liệu khi nối máy chủ'],
@@ -313,7 +323,7 @@ async function download(name,blob){
 
 /* ---------- Vẽ màn hình ---------- */
 function render(){
- document.body.dataset.sec=tab==1?'hs':tab>1?'td':['dm','set','guide','about','ui','bak','check','more'].includes(screen)?'tl':screen=='home'?'home':'nv';
+ document.body.dataset.sec=tab==1?'hs':tab>1?'td':['dm','set','guide','about','ui','bak','check','more','duyet'].includes(screen)?'tl':screen=='home'?'home':'nv';
  const c=S.cfg;$('#hTitle').textContent=c.app;$('#hSub').textContent=c.du_an;
  $('#nav').innerHTML=[[0,I.home,'Trang chủ'],[3,I.ok,'Tiến độ'],[1,I.print,c.tab2],[2,I.chart,c.tab3]].map(([n,i,t])=>`<button class="${tab==n?'on':''}" data-a="tab" data-v="${n}">${i}${esc(t)}</button>`).join('');
  $('#main').innerHTML=[view1,view2,view3,view4][tab]();
@@ -361,7 +371,8 @@ function home(){
   <div class="ring" style="--p:${p}"><b>${p}%</b><small>đã đạt</small></div>
   <div class="stats">${[[0,'Chờ mời'],[1,'Chờ đánh giá'],[3,'Cần sửa'],[2,'Đã đạt']].map(([i,n])=>`<button data-a="list" data-v="${i}" class="k${i}"><b>${count(t=>t.status==i)}</b>${n}</button>`).join('')}</div></section>
  ${problems().length?`<button class="alert" data-a="scr" data-v="check">⚠ Có ${problems().length} mục cần xem lại. Bấm để xem</button>`:''}
- <div class="homecols ${todo.length?'two':''}"><div><button class="cta" data-a="new">${I.plus}<span><b>Tạo việc nghiệm thu mới</b><small>Bấm vào đây để bắt đầu</small></span></button>
+ <div class="homecols ${todo.length?'two':''}"><div>${isQL()?`<button id="homeDuyet" class="btn wide choDuyet" data-a="scr" data-v="duyet" hidden></button>`:''}
+ <button class="cta" data-a="new">${I.plus}<span><b>Tạo việc nghiệm thu mới</b><small>Bấm vào đây để bắt đầu</small></span></button>
  <div class="tiles big parts3">${Object.entries(PHAN).map(([k,n])=>tile({tho:'c-or',ht:'c-pu',hn:'c-gr'}[k],{tho:I.chart,ht:I.edit,hn:I.home}[k],`${n}<small>${count(t=>phanOf(t)==k)} đầu việc</small>`,`data-a="phan" data-v="${k}"`)).join('')}</div></div>
  ${todo.length?`<div class="group"><h3>Việc cần làm ngay</h3>${todo.map(t=>`<button class="todo ${t.status==3?'bad':''}" data-tid="${t.id}" data-a="list" data-v="${t.status}"><b>${esc(t.name)}</b><small>${esc([t.block,nextText(t)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>`:''}</div>
  <div class="groups">${[['Nghiệm thu công việc','nv',menu('c-or',I.list,'Việc hôm nay',count(t=>t.date==today())+' việc','data-a="list" data-v="today"')+menu('c-or',I.up,'Đổ bê tông','Lấy mẫu, theo dõi xe','data-a="bt"')+menu('c-or',I.doc,'Vật liệu vào','BMVL-01, 02, 03','data-a="mat"')],
@@ -369,14 +380,14 @@ function home(){
   ['Theo dõi và báo cáo','td',(isQL()?menu('c-gr',I.list,'Bảng theo dõi','','data-a="scr" data-v="track"')+menu('c-gr',I.ok,'Tiến độ','','data-a="tab" data-v="3"')+menu('c-gr',I.chart,'Báo cáo','','data-a="tab" data-v="2"'):'')+menu('c-gr',I.help,'Kiểm tra lỗi','Việc còn thiếu','data-a="scr" data-v="check"')],
   ['Khác','tl',(isQL()?menu('c-sl',I.list,'Danh mục','','data-a="dm"'):'')+menu('c-sl',I.gear,'Tài khoản','','data-a="acc"')+menu('c-sl',I.help,'Trang phụ','','data-a="scr" data-v="more"')]]
   .map(([n,k,m])=>`<section class="grp g-${k}"><h3>${n}</h3><div class="menus">${m}</div></section>`).join('')}</div>
- ${demoBar()}<div class="mut ver">Phiên bản v${VER} · Tác giả: ${esc(S.cfg.tac_gia)}</div>`;
+ ${demoBar()}<div class="mut ver">Phiên bản v${VER} · ${BAN_QUYEN}</div>`;
 }
 const moreView=()=>head(0,'Thiết lập và trợ giúp')+`<div class="grp g-tl"><div class="menus">${menu('c-sl',I.list,'Danh mục','Block, hạng mục, đầu việc','data-a="dm"')+menu('c-sl',I.gear,'Cài đặt','Dự án, nhà thầu, tên','data-a="set"')+menu('c-sl',I.gear,'Tài khoản','Cấp quyền, đăng xuất','data-a="acc"')+menu('c-sl',I.edit,'Giao diện','Màu nền, cỡ chữ','data-a="scr" data-v="ui"')+menu('c-sl',I.down,'Sao lưu','Giữ an toàn dữ liệu','data-a="scr" data-v="bak"')+menu('c-sl',I.help,'Hướng dẫn','Làm theo từng bước','data-a="scr" data-v="guide"')+menu('c-sl',I.edit,'Giới thiệu','Tác giả, phiên bản','data-a="scr" data-v="about"')}</div></div>`;
 function guide(){
  return head(0,'Hướng dẫn')+[['Tạo việc','Bấm “Tạo việc nghiệm thu mới”, chọn Block, Hạng mục, Đầu việc rồi bấm Lưu.'],['Mời tư vấn giám sát','In hoặc gửi giấy mời, xong bấm “Đã mời TVGS”.'],['Kiểm tra checklist','Bấm “Checklist”, chấm Đạt hoặc Không đạt từng dòng.'],['Đánh giá','Bấm “Đánh giá”. Không đạt thì ghi lý do và chụp ảnh checklist.'],['Lưu hồ sơ','Bấm “Làm hồ sơ”, tích đủ 5 ô: xuất PDF, in, ký, ký, scan.']].map(([a,b],i)=>`<div class="card guide"><i>${i+1}</i><div><h3>${a}</h3><div>${b}</div></div></div>`).join('')+`<div class="card mut">Bấm nhầm thì bấm “← Quay lại”. Muốn về đầu thì bấm “Trang chủ” ở góc dưới bên trái.</div><button class="btn pri wide" data-a="new">＋ Làm thử ngay</button>`;
 }
 function about(){
- return head(0,'Giới thiệu')+`<div class="card"><h3>${esc(S.cfg.app)} v${VER}</h3><div>Tác giả: <b>${esc(S.cfg.tac_gia)}</b></div><div class="mut">Người dùng máy này: ${esc([S.user?.ten,S.user?.cv,S.user?.dv,S.user?.sdt].filter(Boolean).join(' · '))}</div><button class="btn sm wide" style="margin:10px 0 0" data-a="reg">Sửa thông tin người dùng</button></div>`;
+ return head(0,'Giới thiệu')+`<div class="card"><h3>${esc(S.cfg.app)} v${VER}</h3><div><b>${BAN_QUYEN}</b></div><div class="mut">Người dùng máy này: ${esc([S.user?.ten,S.user?.cv,S.user?.dv,S.user?.sdt].filter(Boolean).join(' · '))}</div><button class="btn sm wide" style="margin:10px 0 0" data-a="reg">Sửa thông tin người dùng</button></div>`;
 }
 function danhMuc(){
  const L=dmTab==='ng_tvgs'?dsNguoi('ng_tvgs','nhan'):dmTab==='ng_ktht'?dsNguoi('ng_ktht','ktht'):S.dm[dmTab],key=dmKey(dmTab);
@@ -408,6 +419,7 @@ function view1(){
  if(screen=='set') return setView();
  if(screen=='track') return trackView();
  if(screen=='noti') return notiView();
+ if(screen=='duyet') return duyetView();
  if(screen=='more') return moreView();
  if(screen=='mat') return head(0,'Vật liệu đưa vào sử dụng')+group('Chọn mẫu cần làm','c3',tile('c-bn',I.doc,'Lấy mẫu<small>BMVL-01</small>','data-a="vl" data-v="bblm"')+tile('c-bl',I.doc,'Yêu cầu nghiệm thu<small>BMVL-02</small>','data-a="vl" data-v="pycvt"')+tile('c-gr',I.doc,'Biên bản nghiệm thu<small>BMVL-03</small>','data-a="vl" data-v="bbvt"'));
  if(screen=='pick') return head('home',PHAN[part]+' – chọn mẫu')+
@@ -647,8 +659,10 @@ function docForm(){
 }
 function setForm(){goTo({tab:0,screen:'set'})}
 function setView(){
- const F=[['app','Tên ứng dụng'],['tac_gia','Tên tác giả'],['tab2','Tên mục In ấn'],['tab3','Tên mục Báo cáo'],['du_an','Dự án'],['goi_thau','Gói thầu'],['dia_diem','Địa điểm xây dựng'],['chu_dau_tu','Chủ đầu tư'],['tvgs','Tư vấn giám sát'],['noi_lap','Nơi lập biên bản']];
+ const F=[['app','Tên ứng dụng'],['tab2','Tên mục In ấn'],['tab3','Tên mục Báo cáo'],['du_an','Dự án'],['goi_thau','Gói thầu'],['dia_diem','Địa điểm xây dựng'],['chu_dau_tu','Chủ đầu tư'],['tvgs','Tư vấn giám sát'],['noi_lap','Nơi lập biên bản']];
  return head(0,'Cài đặt')+`<h2>Thành viên</h2><button class="btn pri wide" data-acc="them">＋ Thêm thành viên</button><div id="mem"><div class="card mut">Đang tải…</div></div>
+ <h2>Chức danh thêm</h2><div class="card">${chucDanh().map((c,i)=>`<div class="dmrow"><b>${esc(c.ten)}</b><span class="mut">quyền như ${VAI[c.muc]}</span><button class="btn sm danger" data-a="cdxoa" data-v="${i}">Xóa</button></div>`).join('')||'<div class="mut">Chưa thêm chức danh nào.</div>'}
+ <label for="cd_ten">Tên chức danh mới</label><input id="cd_ten" placeholder="VD: Giám sát an toàn"><label for="cd_muc">Quyền giống như</label><select id="cd_muc">${['qc','vanphong','truongqs','chihuypho'].map(k=>`<option value="${k}">${VAI[k]}</option>`).join('')}</select><button class="btn wide" data-a="cdthem" style="margin-top:8px">＋ Thêm chức danh</button></div>
  <h2>Thông tin chung của dự án</h2><form id="cf" class="card">${F.map(([k,l])=>`<label for="c_${k}">${l}</label><input id="c_${k}" data-k="${k}" value="${esc(S.cfg[k])}">`).join('')}
  <label for="c_nt">Nhà thầu (mỗi dòng: Tên công ty | Người đại diện | Chức vụ | Mã số phiếu)</label><textarea id="c_nt" data-k="nt" rows="6">${esc(S.cfg.nt)}</textarea>
  <button class="btn pri wide" style="margin-top:12px">Lưu thông tin dự án</button></form>`;
@@ -1089,13 +1103,13 @@ function regForm(){
  <label for="r_dv">Đơn vị</label><input id="r_dv" value="${esc(u.dv)}">
  <label for="r_sdt">Số điện thoại</label><input id="r_sdt" type="tel" value="${esc(u.sdt)}" autocomplete="tel">
  <button class="btn pri wide" style="margin-top:16px">${S.user?'Lưu':'Đăng ký và bắt đầu'}</button>
- <div class="mut">Thông tin chỉ lưu trên điện thoại này.</div><div class="mut ver">v${VER} · Tác giả: ${esc(S.cfg.tac_gia)}</div></form></div>`;
+ <div class="mut">Thông tin chỉ lưu trên điện thoại này.</div><div class="mut ver">v${VER} · ${BAN_QUYEN}</div></form></div>`;
  if(S.user)$('#rback').onclick=()=>el.hidden=true;
  $('#rf').onsubmit=e=>{e.preventDefault();const g=k=>$('#r_'+k).value.trim();if(!g('ten'))return toast('Nhập họ và tên');
   S.user={ten:g('ten'),cv:g('cv'),dv:g('dv'),sdt:g('sdt'),date:S.user?.date||today()};save();el.hidden=true;render();toast('Xin chào '+S.user.ten)};
 }
 /* ---------- Đăng nhập, cấp quyền, dùng chung dữ liệu (giống app kho) ---------- */
-const VAI={chihuy:'Chỉ huy trưởng',truongqs:'Trưởng QS',qc:'Kỹ thuật hiện trường',cho_duyet:'Chờ cấp quyền',khoa:'Đã khóa'};
+const VAI={chihuy:'Chỉ huy trưởng',chihuypho:'Chỉ huy phó',truongqs:'Trưởng QC',qc:'KTHT',vanphong:'Bộ phận VP',cho_duyet:'Chờ cấp quyền',khoa:'Đã khóa'};
 const CFGM=window.QC_CONFIG||{},LIVE=!!(CFGM.url&&CFGM.key),BASE=String(CFGM.url||'').replace(/\/(rest\/v1)?\/*$/,'');
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let ME=null,sess=jget('qc_sess'),syncing=false,online=true,lastSync='';
@@ -1119,7 +1133,7 @@ const API={
  async me(){
   if(!LIVE){const d=demo();return d.users.find(u=>u.id===d.cur)||null}
   if(!sess)return null;
-  try{const a=await rest('qc_profiles?select=*&id=eq.'+sess.user.id);online=true;const u=a[0]?{id:a[0].id,phone:a[0].phone,hoTen:a[0].ho_ten,role:a[0].role,phaiDoi:a[0].phai_doi}:null;jset('qc_me',u);return u}
+  try{const a=await rest('qc_profiles?select=*&id=eq.'+sess.user.id);online=true;const u=a[0]?{id:a[0].id,phone:a[0].phone,hoTen:a[0].ho_ten,role:a[0].role,chucDanh:a[0].chuc_danh,phaiDoi:a[0].phai_doi}:null;jset('qc_me',u);return u}
   catch(e){if(offline(e)){online=false;return jget('qc_me')}if(e.expired)return null;throw e}},
  async login(phone,pass){
   if(!LIVE){const d=demo(),u=d.users.find(x=>x.phone===phone);if(!u)throw new Error('Số điện thoại chưa đăng ký trên máy này');d.cur=u.id;jset('qc_demo',d);return u}
@@ -1144,11 +1158,12 @@ const API={
  async logout(){
   if(!LIVE){const d=demo();d.cur=null;jset('qc_demo',d);return}
   try{await sync()}catch(e){}setSess(null);jset('qc_me',null)},
- async users(){if(!LIVE)return demo().users;return (await rest('qc_profiles?select=*&order=tao_luc.desc')).map(a=>({id:a.id,phone:a.phone,hoTen:a.ho_ten,role:a.role}))},
- async setRole(id,role){if(!LIVE){const d=demo();d.users.find(u=>u.id===id).role=role;jset('qc_demo',d);return}await rest('qc_profiles?id=eq.'+id,{method:'PATCH',body:{role}})}
+ async users(){if(!LIVE)return demo().users;return (await rest('qc_profiles?select=*&order=tao_luc.desc')).map(a=>({id:a.id,phone:a.phone,hoTen:a.ho_ten,role:a.role,chucDanh:a.chuc_danh}))},
+ async setRole(id,role,chucDanh=null){if(!LIVE){const d=demo(),u=d.users.find(u=>u.id===id);u.role=role;u.chucDanh=chucDanh;jset('qc_demo',d);return}await rest('qc_profiles?id=eq.'+id,{method:'PATCH',body:{role,chuc_danh:chucDanh}})},
+ async duyet(id,role,chucDanh=null){if(!LIVE)return API.setRole(id,role,chucDanh);await rest('rpc/qc_duyet',{method:'POST',body:{p_id:id,p_role:role,p_cd:chucDanh}})}
 };
 /* ----- dữ liệu chung: việc, hồ sơ, đợt bê tông, danh mục, thông tin dự án, ảnh ----- */
-const SHARED_CFG=['du_an','goi_thau','dia_diem','chu_dau_tu','tvgs','noi_lap','nt'];
+const SHARED_CFG=['du_an','goi_thau','dia_diem','chu_dau_tu','tvgs','noi_lap','nt','chucdanh'];
 const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
 const hash=v=>{const s=stable(v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h+'.'+s.length};
 const LISTS={task:'tasks',doc:'docs',pour:'pours'};
@@ -1163,12 +1178,12 @@ function applyRemote(kind,id,data,del){
  if(del){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=data;else L.push(data)}
 const syncBusy=()=>$('#sheet').classList.contains('on')||$('#pv').classList.contains('on')||!$('#ctx').hidden;
 async function sync(){
- if(!LIVE||!ME||!['qc','truongqs','chihuy'].includes(ME.role)||syncing||syncBusy())return;
+ if(!LIVE||!ME||!['qc','vanphong','truongqs','chihuypho','chihuy'].includes(ME.role)||syncing||syncBusy())return;
  syncing=true;
  try{
   const u=await API.me();if(!u){ME=null;loginScreen();return}
   if(u.role!==ME.role||(u.phaiDoi&&!ME.phaiDoi)){enter(u);return}
-  const canConf=id=>u.role==='chihuy'||(u.role==='truongqs'&&id!=='cfg');
+  const canConf=id=>u.role==='chihuy'||(['chihuypho','truongqs'].includes(u.role)&&id!=='cfg');
   const st=jget('qc_sync')||{map:{},since:'1970-01-01T00:00:00Z',ph:{}},got=[];
   for(let o=0;;o+=500){const a=await rest(`qc_items?select=*&updated_at=gte.${encodeURIComponent(st.since)}&order=updated_at.asc,kind,id&limit=500&offset=${o}`);got.push(...a);if(a.length<500)break}
   if(syncBusy())return;
@@ -1182,16 +1197,16 @@ async function sync(){
    if((cur?hash(cur):undefined)!==rh){applyRemote(r.kind,r.id,r.data,r.deleted);changed++}
    if(r.deleted)delete st.map[k];else st.map[k]=rh}
   const now=localItems(),out=[];
-  for(const [k,v] of now){if(k.startsWith('conf|')&&!canConf(k.slice(5)))continue;const h=hash(v);if(st.map[k]!==h){const [kind,id]=k.split('|');out.push({kind,id,data:v,deleted:false,_k:k,_h:h})}}
-  for(const k in st.map)if(!now.has(k)&&(!k.startsWith('conf|')||canConf(k.slice(5)))){const [kind,id]=k.split('|');out.push({kind,id,data:(kind==='task'&&S.gone?.[id])||{},deleted:true,_k:k})}
+  for(const [k,v] of now){if(u.role==='vanphong')break;if(k.startsWith('conf|')&&!canConf(k.slice(5)))continue;const h=hash(v);if(st.map[k]!==h){const [kind,id]=k.split('|');out.push({kind,id,data:v,deleted:false,_k:k,_h:h})}}
+  for(const k in st.map)if(u.role!=='vanphong'&&!now.has(k)&&(!k.startsWith('conf|')||canConf(k.slice(5)))){const [kind,id]=k.split('|');out.push({kind,id,data:(kind==='task'&&S.gone?.[id])||{},deleted:true,_k:k})}
   /* gửi ảnh trước, để người khác nhận việc là xem được ảnh */
   for(const t of S.tasks)for(const id of [...(t.photos||[]),...(t.cp||[])])if(!st.ph[id]){const d=await fget(id);if(typeof d==='string'){await rest('qc_photos?on_conflict=id',{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',body:{id,data:d}});st.ph[id]=1;jset('qc_sync',st)}}
   for(let i=0;i<out.length;i+=100){const part=out.slice(i,i+100);
    await rest('qc_items?on_conflict=kind,id',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:part.map(({_k,_h,...x})=>x)});
    for(const x of part){if(x.deleted)delete st.map[x._k];else st.map[x._k]=x._h}}
   jset('qc_sync',st);online=true;lastSync=new Date().toTimeString().slice(0,5);
-  if(changed){save();if(changed)baoMoi();
-  if(screen!=='set'&&!document.activeElement?.matches('input,textarea,select'))render()}
+  if(changed){save();if(changed)baoMoi();await demCho();
+  if(screen!=='set'&&screen!=='duyet'&&!chonXoa&&!document.activeElement?.matches('input,textarea,select'))render()}
  }catch(e){if(offline(e))online=false;else if(e.expired){ME=null;loginScreen()}else toast('Chưa đồng bộ được: '+e.message)}
  finally{syncing=false}}
 async function remotePhoto(id){if(!LIVE||!ME)return;try{const a=await rest('qc_photos?select=data&id=eq.'+encodeURIComponent(id));return a[0]?.data}catch(e){}}
@@ -1207,7 +1222,7 @@ function loginScreen(reg){
  <button type="button" class="btn wide" id="a_sw">${reg?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký'}</button>
  ${reg?'':'<div class="mut">Quên mật khẩu? Nhắn chỉ huy trưởng cấp lại.</div>'}
  ${LIVE?'':'<div class="mut">Bản xem thử: chưa nối máy chủ, tài khoản chỉ nằm trên máy này và mật khẩu chưa được kiểm tra.</div>'}
- <div class="mut ver">v${VER} · Tác giả: ${esc(S.cfg.tac_gia)}</div></form>`);
+ <div class="mut ver">v${VER} · ${BAN_QUYEN}</div></form>`);
  $('#a_sw').onclick=()=>loginScreen(!reg);
  $('#af').onsubmit=async e=>{e.preventDefault();const err=m=>$('#a_err').textContent=m,p=phoneOf($('#a_sdt').value),mk=$('#a_mk').value,ten=reg?$('#a_ten').value.trim():'';
   if(reg&&!ten)return err('Nhập họ và tên');if(p.length<9)return err('Nhập đúng số điện thoại');if(mk.length<(reg?6:1))return err(reg?'Mật khẩu phải từ 6 ký tự':'Nhập mật khẩu');
@@ -1220,14 +1235,14 @@ function waitScreen(){
  $('#a_out').onclick=logout}
 function enter(u){
  if(!u){ME=null;return loginScreen()}
- ME=u;if(!['qc','truongqs','chihuy'].includes(u.role))return waitScreen();
+ ME=u;if(!['qc','vanphong','truongqs','chihuypho','chihuy'].includes(u.role))return waitScreen();
  if(u.phaiDoi)return mustChange();
- S.user={...S.user,ten:u.hoTen,sdt:u.phone,cv:VAI[u.role],date:S.user?.date||today()};save();$('#reg').hidden=true;render();sync()}
+ S.user={...S.user,ten:u.hoTen,sdt:u.phone,cv:u.chucDanh||VAI[u.role],date:S.user?.date||today()};save();$('#reg').hidden=true;render();sync()}
 async function logout(){await API.logout();ME=null;drawer(false);goHome();loginScreen()}
 let USERS=[];
 function accounts(){
  drawer(false);
- open_(`<h2>Tài khoản của tôi</h2><div class="card"><b>${esc(ME?.hoTen)}</b><div class="mut">${esc(ME?.phone)} · ${VAI[ME?.role]}</div></div>
+ open_(`<h2>Tài khoản của tôi</h2><div class="card"><b>${esc(ME?.hoTen)}</b><div class="mut">${esc(ME?.phone)} · ${esc(ME?.chucDanh||VAI[ME?.role])}</div></div>
  ${ME?.role==='chihuy'?'<button class="btn pri wide" data-acc="ql">Quản lý thành viên</button>':''}<button class="btn wide" data-acc="mk">Đổi mật khẩu</button><button class="btn wide" data-a="logout">Đăng xuất</button>
  <div class="mut">${LIVE?(online?'Đã nối máy chủ'+(lastSync?' · đồng bộ lúc '+lastSync:''):'Đang mất mạng'):'Bản xem thử, chưa nối máy chủ'}</div>`)}
 const why=e=>offline(e)?'Không có mạng, chưa làm được':e.message;
@@ -1246,19 +1261,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(
  if(k==='ten')renameForm(id);else if(k==='sdt')phoneForm(id);else if(k==='them')addMember();
  else if(k==='xoa'){const u=USERS.find(x=>x.id===id);ask(`Xóa thành viên ${u.hoTen}? Người này sẽ không đăng nhập được nữa. Việc đã nhập vẫn giữ.`,'Xóa',async()=>{try{await API.remove(id);render();toast('Đã xóa thành viên')}catch(x){toast(why(x))}})}
  else{const u=USERS.find(x=>x.id===id);ask(`Cấp lại mật khẩu cho ${u.hoTen}?`,'Cấp lại',async()=>{try{const p=await API.reset(id);open_(`<h2>Đã cấp lại mật khẩu</h2><div class="card">${esc(u.hoTen)} · ${esc(u.phone)}<div>Mật khẩu tạm: <b>${esc(p)}</b></div><div class="mut">Khi đăng nhập, app sẽ bắt đổi mật khẩu mới.</div></div>`)}catch(x){toast(why(x))}})}});
-document.addEventListener('change',async e=>{const id=e.target.dataset?.role;if(!id)return;try{await API.setRole(id,e.target.value);toast('Đã đổi quyền');members()}catch(x){toast(x.message)}});
+document.addEventListener('change',e=>{const id=e.target.dataset?.role;if(!id)return;choLuu[id]=e.target.value;toast('Bấm Lưu để áp dụng')});
 let queueT;
 window.queueSync=()=>{if(LIVE){clearTimeout(queueT);queueT=setTimeout(sync,2500)}};
 async function startAuth(){
  loginScreen();
  try{const u=await API.me();if(u)enter(u)}catch(e){toast(e.message)}
  if(LIVE){setInterval(()=>{if(document.visibilityState==='visible')sync()},20000);addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{sync()})}}
-/* ---------- Phân quyền: Cài đặt của Chỉ huy trưởng; quản lý (CHT, Trưởng QS) xóa, mẫu, tổng hợp, theo dõi ---------- */
-const isCHT=()=>ME?.role==='chihuy',isQL=()=>isCHT()||ME?.role==='truongqs';
+/* ---------- Phân quyền: Cài đặt của Chỉ huy trưởng; quản lý (CHT, Trưởng QC) xóa, mẫu, tổng hợp, theo dõi ---------- */
+const isCHT=()=>ME?.role==='chihuy',isQL=()=>['chihuy','chihuypho','truongqs'].includes(ME?.role),isVP=()=>ME?.role==='vanphong';
 const passed=id=>S.tasks.find(x=>x.id==id)?.status==2;
-const noRight=m=>toast(m||'Chỉ Trưởng QS và Chỉ huy trưởng được làm việc này');
-const LOCKMSG='Việc đã đạt yêu cầu: chỉ Trưởng QS và Chỉ huy trưởng được sửa hoặc xóa';
-const QL_SCREENS=['dm','bak','track','noti'];
+const noRight=m=>toast(m||'Chỉ Trưởng QC trở lên được làm việc này');
+const LOCKMSG='Việc đã đạt yêu cầu: chỉ Trưởng QC trở lên được sửa hoặc xóa';
+const QL_SCREENS=['dm','bak','track','noti','duyet'];
 const cam=o=>(o.screen==='set'&&!isCHT())||(!isQL()&&(QL_SCREENS.includes(o.screen)||o.tab===2||o.tab===3||(o.tab===1&&(o.sub===1||o.sub===2))));
 const _goTo=goTo;goTo=o=>{if(cam(o))return noRight(o.screen==='set'?'Chỉ Chỉ huy trưởng được vào Cài đặt':'');_goTo(o)};
 const _tf=taskForm;taskForm=(id,then)=>id&&!isQL()&&passed(id)?noRight(LOCKMSG):_tf(id,then);
@@ -1266,15 +1281,17 @@ const _ef=evalForm;evalForm=id=>!isQL()&&passed(id)?noRight(LOCKMSG):_ef(id);
 const _cl=clForm;clForm=id=>!isQL()&&passed(id)?noRight(LOCKMSG):_cl(id);
 const _ctx=ctxItems;ctxItems=el=>{let L=_ctx(el);if(isQL())return L;
  const tid=el.closest('[data-tid]')?.dataset.tid,loi=S.tasks.find(x=>x.id==tid)?.status==3;
- return L.filter(i=>typeof i==='string'||!((/^Xóa/.test(i[0])&&!loi)||/^(Bỏ đánh dấu|Đánh dấu)/.test(i[0])||i[0]==='Sao lưu dữ liệu'||(tid&&passed(tid)&&/^(Sửa|Checklist|Đánh giá|Mời lại)/.test(i[0]))))};
+ return L.filter(i=>typeof i==='string'||!(/In \/ xuất PDF|Phiếu yêu cầu|Biên bản|Phiếu theo dõi|Tải Excel/.test(i[0])||(isVP()&&!/Xem chi tiết|Tìm việc|Quay lại|Trang chủ/.test(i[0]))||(/^Xóa/.test(i[0])&&!loi)||/^(Bỏ đánh dấu|Đánh dấu)/.test(i[0])||i[0]==='Sao lưu dữ liệu'||(tid&&passed(tid)&&/^(Sửa|Checklist|Đánh giá|Mời lại)/.test(i[0]))))};
 document.addEventListener('click',e=>{if(isQL())return;const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(['pv','pdf','share','prn','pick','use'].includes(a)||(isVP()&&['new','newfor','eval','invite','cl','task','dup','redo','del','pour'].includes(a))){e.stopPropagation();e.preventDefault();return noRight(isVP()&&!['pv','pdf','share','prn'].includes(a)?'Bộ phận VP chỉ được xem':'')}
  if(a==='del'&&S.tasks.find(x=>x.id==b.dataset.id)?.status==3)return;
  if(['dmadd','dmdel','dmedit','tdel','trestore','pourdel','ddel','del','pdel','nodemo','xlsx','hoso','step','doc'].includes(a)){e.stopPropagation();e.preventDefault();noRight()}},true);
 const _render=render;render=()=>{
- document.body.classList.toggle('nc',!isCHT());document.body.classList.toggle('kt',!isQL());
+ document.body.classList.toggle('nc',!isCHT());document.body.classList.toggle('kt',!isQL());document.body.classList.toggle('vp',isVP());
  if(cam({screen}))screen='home';
  if(!isQL()){if(tab>1)tab=0;if(tab===1)sub=0}
- _render();bell();if(screen==='set'&&isCHT())members()};
+ _render();bell();veNut();veChon();if(screen==='set'&&isCHT())members();
+ $('#bLuu')?.remove();if(coLuu()){const b=document.createElement('button');b.id='bLuu';b.className='btn pri wide';b.textContent='💾 Lưu';$('#main').append(b)}};
 /* ----- phiếu lỗi: xóa, tạo lại ----- */
 const gone=t=>{if(t.status==3){S.gone=S.gone||{};S.gone[t.id]={status:3}}};
 function redo(t){if(!t||t.status!=3)return;
@@ -1282,6 +1299,55 @@ function redo(t){if(!t||t.status!=3)return;
  const n={...t,id:uid(),status:0,photos:[],date:today(),moiD:today(),moiT:nowT(),time:'',at:Date.now(),by:ME?.hoTen||'',byId:ME?.id||''};
  for(const k of ['cp','cl','reason','evalAt','evalTs','evalBy','evalById','so','demo'])delete n[k];
  S.tasks=S.tasks.filter(x=>x!==t);S.tasks.push(n);save();close_();render();taskForm(n.id);toast('Đã xóa phiếu lỗi. Kiểm tra phiếu mới rồi bấm Lưu')}
+/* ----- chức danh và duyệt đăng ký ----- */
+const chucDanh=()=>Array.isArray(S.cfg.chucdanh)?S.cfg.chucdanh:[];
+const CAP={chihuy:4,chihuypho:3,truongqs:2,qc:1,vanphong:1,khoa:0};
+const dsVai=()=>[...['chihuy','chihuypho','truongqs','qc','vanphong','cho_duyet','khoa'].map(k=>[k+'|',VAI[k]]),...chucDanh().map(c=>[c.muc+'|'+c.ten,c.ten])];
+const optVai=(cur,L)=>L.map(([v,n])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(n)}</option>`).join('');
+const tach=v=>{const i=v.indexOf('|');return[v.slice(0,i),v.slice(i+1)||null]};
+let choLuu={},cho=[];
+const veNut=()=>{let b=$('#bDuyet');if(!b){const g=$('#bSet');if(!g)return;b=document.createElement('button');b.id='bDuyet';b.className=g.className;b.dataset.a='scr';b.dataset.v='duyet';g.before(b)}
+ b.hidden=!isQL();b.innerHTML='👤'+(cho.length?`<i class="do">${cho.length}</i>`:'');b.setAttribute('aria-label',`Duyệt đăng ký: ${cho.length} người chờ`);
+ const h=$('#homeDuyet');if(h){h.hidden=!cho.length;h.innerHTML=`Có <i class="do">${cho.length}</i> đăng ký mới chờ phê duyệt. Bấm để duyệt`}};
+async function demCho(){if(!isQL()){cho=[];return veNut()}
+ try{const L=(await API.users()).filter(u=>u.role==='cho_duyet');const moi=L.length>cho.length;cho=L;veNut();if(moi)toast(`Có ${L.length} đăng ký mới chờ duyệt`);if(screen==='duyet'&&moi)render()}catch{}}
+function duyetView(){const L=dsVai().filter(([v])=>{const k=tach(v)[0];return k!=='cho_duyet'&&(isCHT()||(k!=='chihuy'&&CAP[k]<=CAP[ME.role]))});
+ return head(0,'Duyệt đăng ký')+(cho.map(u=>`<div class="card"><b>${esc(u.hoTen)}</b> <span class="mut">${esc(u.phone)}</span><label>Chức danh</label><select data-duyet="${esc(u.id)}">${optVai('qc|',L)}</select></div>`).join('')||'<div class="card mut">Không có ai đang chờ duyệt.</div>')}
+/* ----- nút Lưu cuối trang ----- */
+const veDau=()=>{scrollTo(0,0);const m=$('#main');if(m)m.scrollTop=0};
+const coLuu=()=>screen==='set'||screen==='dm'||screen==='ui'||(screen==='duyet'&&cho.length)||(tab===1&&sub===1&&!['set','dm','ui','duyet','more','list','check','track','noti'].includes(screen));
+async function luuTrang(){
+ try{
+  if(screen==='set'){const f=$('#cf');if(f)for(const i of f.querySelectorAll('[data-k]'))S.cfg[i.dataset.k]=i.value;
+   for(const[id,v]of Object.entries(choLuu)){const[r,cd]=tach(v);await API.setRole(id,r,cd);delete choLuu[id]}}
+  if(screen==='duyet'){for(const e of $('#main').querySelectorAll('[data-duyet]')){const[r,cd]=tach(e.value);await API.duyet(e.dataset.duyet,r,cd)}await demCho()}
+  save();render();veDau();toast('Đã lưu')}catch(x){toast(why(x))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
+ if(b&&isCHT()&&b.dataset.a==='cdthem'){e.preventDefault();const t=$('#cd_ten').value.trim();if(!t)return toast('Nhập tên chức danh');S.cfg.chucdanh=[...chucDanh().filter(c=>c.ten!==t),{ten:t,muc:$('#cd_muc').value}];save();render();toast('Đã thêm chức danh')}
+ else if(b&&isCHT()&&b.dataset.a==='cdxoa')ask('Xóa chức danh này? Người đang mang chức danh vẫn giữ quyền cũ.','Xóa',()=>{S.cfg.chucdanh=chucDanh().filter((c,i)=>i!=b.dataset.v);save();render()});
+ else if(e.target.closest('#bLuu'))luuTrang();
+ else if(e.target.closest('#sheetIn .btn.pri'))setTimeout(veDau,60)});
+/* ----- chọn nhiều phiếu để xóa (Trưởng QC trở lên) ----- */
+let chonXoa=null;
+function veChon(){$('#xoaNhieu')?.remove();if(screen!=='list'||!isQL()){chonXoa=null;return}
+ const cards=[...$('#main').querySelectorAll('.card[data-tid]')];if(!cards.length)return;
+ const bar=document.createElement('div');bar.id='xoaNhieu';
+ bar.innerHTML=chonXoa?`<button class="btn sm" data-x="tat">Chọn tất cả</button><button class="btn sm danger" data-x="xoa">Xóa ${chonXoa.size} phiếu đã chọn</button><button class="btn sm" data-x="thoi">Thôi</button>`:'<button class="btn sm" data-x="chon">☑ Chọn nhiều phiếu để xóa</button>';
+ cards[0].parentElement.before(bar);
+ if(chonXoa)for(const c of cards){const l=document.createElement('label');l.className='tich';l.innerHTML=`<input type="checkbox" ${chonXoa.has(c.dataset.tid)?'checked':''}> Chọn phiếu này`;c.prepend(l);l.firstChild.onchange=ev=>{ev.target.checked?chonXoa.add(c.dataset.tid):chonXoa.delete(c.dataset.tid);bar.querySelector('[data-x=xoa]').textContent=`Xóa ${chonXoa.size} phiếu đã chọn`}}
+ bar.onclick=e=>{const x=e.target.dataset.x;if(!x)return;
+  if(x==='chon')chonXoa=new Set();else if(x==='thoi')chonXoa=null;else if(x==='tat')for(const c of cards)chonXoa.add(c.dataset.tid);
+  else{const L=S.tasks.filter(t=>chonXoa.has(String(t.id)));if(!L.length)return toast('Chưa chọn phiếu nào');const d=L.filter(t=>t.status==2).length;
+   return ask(`Bạn có chắc chắn muốn xóa ${L.length} phiếu đã chọn${d?` (trong đó ${d} phiếu ĐÃ ĐẠT)`:''}? Không lấy lại được.`,'Xóa',()=>{for(const t of L){[...(t.photos||[]),...(t.cp||[])].forEach(fdel);gone(t)}S.tasks=S.tasks.filter(t=>!L.includes(t));chonXoa=null;save();render();veDau();toast('Đã xóa '+L.length+' phiếu')})}
+  render()}}
+/* ----- kéo để di chuyển bảng ----- */
+{const box=()=>$('#sheetIn');let d=null,x=0,y=0;
+const datLai=()=>{x=y=0;box().style.transform=''};
+new MutationObserver(()=>{if(!$('#sheet').classList.contains('on'))datLai()}).observe($('#sheet'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('#sheetIn .keo, #sheetIn h2');if(!h)return;d={x:e.clientX-x,y:e.clientY-y};e.preventDefault()});
+addEventListener('pointermove',e=>{if(!d)return;x=Math.max(-innerWidth*.8,Math.min(innerWidth*.8,e.clientX-d.x));y=Math.max(-innerHeight*.5,Math.min(innerHeight*.7,e.clientY-d.y));box().style.transform=`translate(${x}px,${y}px)`});
+addEventListener('pointerup',()=>d=null);addEventListener('pointercancel',()=>d=null);
+window.themKeo=()=>{datLai();const h=document.createElement('div');h.className='keo';h.textContent='⠿ Giữ và kéo để di chuyển bảng';box().prepend(h)}}
 /* ----- thông báo cho quản lý ----- */
 const seenKey=()=>'qc_seen_'+(ME?.id||'');
 function events(){const L=[];for(const t of S.tasks){
@@ -1298,22 +1364,28 @@ function notiView(){const s=jget(seenKey())||0,L=events().slice(0,60);
  return head(0,'Thông báo')+(L.map(e=>`<button class="todo ${e.t.status==3?'bad':''}" data-a="info" data-id="${esc(e.id)}"><b>${e.ts>s?'● ':''}${esc(e.txt)}: ${esc(e.t.name)}</b><small>${esc([e.t.block,e.t.hm,e.t.tang].filter(Boolean).join(' · '))} · ${hm(e.ts)}</small></button>`).join('')||'<div class="card mut">Chưa có thông báo.</div>')}
 /* ----- bảng theo dõi công tác đạt ----- */
 const ngayDat=t=>t.evalAt||t.date;
-const dsDat=()=>S.tasks.filter(t=>t.status==2&&inPart(t)&&(trMode==='d'?ngayDat(t)===trDate:ngayDat(t).slice(0,7)===trDate.slice(0,7)))
+const kyHan=()=>trDate.slice(0,{d:10,m:7,y:4}[trMode]);
+const tenCT=t=>t.ct||t.name;
+const dsDat=()=>S.tasks.filter(t=>t.status==2&&inPart(t)&&ngayDat(t).startsWith(kyHan()))
  .sort((a,b)=>['block','hm','tang'].reduce((r,k)=>r||(a[k]||'').localeCompare(b[k]||'','vi',{numeric:true}),0)||ngayDat(a).localeCompare(ngayDat(b)));
 function gom(L){const m=new Map();for(const t of L){const k=[t.block||'Chưa phân loại',t.hm||'—',t.tang||'—'].join('|');if(!m.has(k))m.set(k,[]);m.get(k).push(t)}return m}
 function trackView(){const L=dsDat(),blocks=new Map();
- for(const[k,v]of gom(L)){const[b,h,g]=k.split('|');if(!blocks.has(b))blocks.set(b,[]);blocks.get(b).push([h,g,v])}
- return head(0,'Theo dõi công tác đạt')+`<div class="part">${[['d','Theo ngày'],['m','Theo tháng']].map(([k,n])=>`<button class="${trMode===k?'on':''}" data-a="trm" data-v="${k}">${n}</button>`).join('')}</div>${partBar()}
- <input id="trd" type="${trMode==='d'?'date':'month'}" value="${trMode==='d'?trDate:trDate.slice(0,7)}" aria-label="Chọn thời gian">
- <div class="card"><b>${L.length} công tác đạt</b></div>${[...blocks].map(([b,rows])=>`<div class="card"><h3>${esc(b)} (${rows.reduce((n,r)=>n+r[2].length,0)})</h3><table class="tr"><tr><th>Hạng mục</th><th>Tầng</th><th>Công tác đạt</th></tr>${rows.map(([h,g,v])=>`<tr><td>${esc(h)}</td><td>${esc(g)}</td><td>${v.map(t=>`<div>${esc(t.name)}${trMode==='m'?` <span class="mut">(${vn(ngayDat(t)).slice(0,5)})</span>`:''}</div>`).join('')}</td></tr>`).join('')}</table></div>`).join('')}
+ for(const t of L){const b=t.block||'Chưa phân loại';if(!blocks.has(b))blocks.set(b,[]);blocks.get(b).push(t)}
+ const o=trMode==='y'?`<input id="trd" type="number" min="2020" max="2100" value="${trDate.slice(0,4)}" aria-label="Năm">`:`<input id="trd" type="${trMode==='d'?'date':'month'}" value="${kyHan()}" aria-label="Chọn thời gian">`;
+ return head(0,'Theo dõi công tác đạt')+`<div class="part">${[['d','Theo ngày'],['m','Theo tháng'],['y','Theo năm']].map(([k,n])=>`<button class="${trMode===k?'on':''}" data-a="trm" data-v="${k}">${n}</button>`).join('')}</div>${partBar()}${o}
+ <div class="card"><b>${L.length} công tác đã nghiệm thu chuyển bước</b></div>${[...blocks].map(([b,ds])=>{const cot=[...new Set(ds.map(tenCT))],hang=new Map();
+  for(const t of ds){const k=(t.hm||'—')+'|'+(t.tang||'—');if(!hang.has(k))hang.set(k,[]);hang.get(k).push(t)}
+  return `<div class="card"><h3>${esc(b)} (${ds.length})</h3><div class="cuon"><table class="tr"><tr><th>Hạng mục · Tầng</th>${cot.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${[...hang].map(([k,v])=>`<tr><th>${esc(k.replace('|',' · '))}</th>${cot.map(c=>`<td class="v">${v.filter(t=>tenCT(t)===c).map(t=>`<div><b>✓</b> <small>${vn(ngayDat(t)).slice(0,5)}</small></div>`).join('')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}).join('')}
  ${L.length?`<button class="btn pri wide" data-a="trx">Tải bảng theo dõi (Excel)</button>`:''}`}
 function trackXlsx(){if(!window.XLSX)return toast('Chưa tải được phần Excel, hãy thử lại');const L=dsDat(),wb=XLSX.utils.book_new();
  const add=(n,rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,n)};
+ const cot=[...new Set(L.map(tenCT))],hang=new Map();for(const t of L){const k=[t.block||'',t.hm||'',t.tang||''].join('|');if(!hang.has(k))hang.set(k,[]);hang.get(k).push(t)}
+ add('Bảng tích',[['Block','Hạng mục','Tầng',...cot],...[...hang].map(([k,v])=>[...k.split('|'),...cot.map(c=>v.filter(t=>tenCT(t)===c).map(t=>'V '+vn(ngayDat(t))).join(', '))])],[26,20,10,...cot.map(()=>22)]);
  add('Tổng hợp',[['Block','Hạng mục','Tầng','Số công tác đạt'],...[...gom(L)].map(([k,v])=>[...k.split('|'),v.length])],[28,22,12,16]);
  add('Chi tiết',[['Ngày đạt','Phần','Block','Hạng mục','Tầng','Trục','Công tác','Kỹ thuật hiện trường'],...L.map(t=>[vn(ngayDat(t)),PHAN[phanOf(t)],t.block,t.hm,t.tang,t.truc,t.name,t.ktht||''])],[11,14,26,20,10,10,50,22]);
- XLSX.writeFile(wb,`Theo_doi_dat_${trMode==='d'?trDate:trDate.slice(0,7)}.xlsx`)}
+ XLSX.writeFile(wb,`Theo_doi_dat_${kyHan()}.xlsx`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!isQL())return;if(b.dataset.a==='trm'){trMode=b.dataset.v;render()}else if(b.dataset.a==='trx')trackXlsx()});
-document.addEventListener('change',e=>{if(e.target.id==='trd'&&e.target.value){const v=e.target.value;trDate=v.length===7?v+'-01':v;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='trd'&&e.target.value){const v=e.target.value;trDate=v.length===4?v+'-01-01':v.length===7?v+'-01':v;render()}});
 /* ----- ô gợi ý: danh sách gọn ngay dưới ô, cuộn được, không che chữ ----- */
 function combo(root){for(const i of root.querySelectorAll('input[list]')){
  i.dataset.l=i.getAttribute('list');i.removeAttribute('list');i.autocomplete='off';i.inputMode='none';
@@ -1325,12 +1397,12 @@ function combo(root){for(const i of root.querySelectorAll('input[list]')){
  i.addEventListener('focus',()=>show(true));i.addEventListener('input',()=>show(false));
  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();i.value=b.textContent;i.dispatchEvent(new Event('input'));box.hidden=true;i.inputMode='none';i.blur()}}}
 document.addEventListener('click',e=>{if(!e.target.closest('.sug,input[data-l]'))document.querySelectorAll('.sug').forEach(x=>x.hidden=true)});
-const _open=open_;open_=h=>{_open(h);combo($('#sheetIn'))};
+const _open=open_;open_=h=>{_open(h);combo($('#sheetIn'));themKeo()};
 /* ----- quản lý thành viên trong Cài đặt ----- */
 async function members(){const box=$('#mem');if(!box)return;
  try{USERS=await API.users()}catch(e){box.innerHTML=`<div class="card mut">${esc(why(e))}</div>`;return}
  box.innerHTML=`<div class="cards">${USERS.map(u=>`<div class="card mem"><b>${esc(u.hoTen)}</b> <span class="mut">${esc(u.phone)}</span>
- ${u.id===ME.id?`<div>${VAI[u.role]} (tôi)</div>`:`<select data-role="${esc(u.id)}" aria-label="Quyền của ${esc(u.hoTen)}">${Object.entries(VAI).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select>`}
+ ${u.id===ME.id?`<div>${esc(u.chucDanh||VAI[u.role])} (tôi)</div>`:`<select data-role="${esc(u.id)}" aria-label="Quyền của ${esc(u.hoTen)}">${optVai(choLuu[u.id]||u.role+'|'+(u.chucDanh||''),dsVai())}</select>`}
  <div class="row"><button class="btn sm" data-acc="ten" data-id="${esc(u.id)}">Đổi tên</button><button class="btn sm" data-acc="sdt" data-id="${esc(u.id)}">Đổi số ĐT</button>${u.id===ME.id?'':`<button class="btn sm" data-acc="cap" data-id="${esc(u.id)}">Cấp lại mật khẩu</button><button class="btn sm danger" data-acc="xoa" data-id="${esc(u.id)}">Xóa</button>`}</div></div>`).join('')}</div>`}
 const tempPw=(u,p,t)=>open_(`<h2>${t}</h2><div class="card">${esc(u.hoTen)} · ${esc(u.phone)}<div>Mật khẩu tạm: <b>${esc(p)}</b></div><div class="mut">Khi đăng nhập lần đầu, app sẽ bắt đổi mật khẩu mới.</div></div>`);
 function addMember(){open_(`<h2>Thêm thành viên</h2><form id="mf"><label for="m_ten">Họ và tên</label><input id="m_ten"><label for="m_sdt">Số điện thoại</label><input id="m_sdt" type="tel" inputmode="tel"><button class="btn pri wide" style="margin-top:12px">Thêm</button></form>`);
@@ -1358,6 +1430,10 @@ let drag=null;const b=$('#pvBody');
 b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){drag={x:e.clientX+b.scrollLeft,y:e.clientY+b.scrollTop};e.preventDefault()}});
 addEventListener('pointermove',e=>{if(drag){b.scrollLeft=drag.x-e.clientX;b.scrollTop=drag.y-e.clientY}});
 addEventListener('pointerup',()=>drag=null)}
+const _pv=preview;preview=(...a)=>isQL()?_pv(...a):toast('Đã lưu. Chỉ Trưởng QC trở lên được xem trước và in');
+const _sd=showDoc;showDoc=async(...a)=>isQL()?_sd(...a):noRight();
+for(const n of ['taskForm','evalForm','clForm','pourForm','redo']){const f=eval(n),g=(...a)=>isVP()?noRight('Bộ phận VP chỉ được xem'):f(...a);
+ if(n==='taskForm')taskForm=g;else if(n==='evalForm')evalForm=g;else if(n==='clForm')clForm=g;else if(n==='pourForm')pourForm=g;else redo=g}
 applyUi();initSide();initCtx();render();startAuth();
 </script>
 <script>/*!
