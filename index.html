@@ -206,6 +206,23 @@ body.vp .cta,body.vp [data-a=eval],body.vp [data-a=invite],body.vp [data-a=new],
 .keo{display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0 8px}.keo .backbtn{margin:0;flex:none}.keo span{flex:1;background:#e3e8ec;border-radius:8px;padding:9px 6px}
 #bMenu{display:none!important}
 @media print{html,body{margin:0;padding:0;background:#fff}#prn .a4{width:210mm;height:296.6mm;transform:none!important;overflow:hidden;break-after:page}#prn .a4:last-child{break-after:auto}}
+button.on[data-a=kpi]{outline:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
+.kpi button{background:#fff;border:1px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.btloc{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.btloc select,.btloc input{width:100%}
+@media(min-width:900px){
+ main{font-size:14px}main>input,main>label{display:block}
+ main .btn{min-height:36px;padding:4px 14px;font-size:13.5px}main .btn.sm{min-height:32px;font-size:13px}
+ main .btn.wide,main>.tile,main form>.btn{max-width:280px;margin-left:auto;margin-right:auto;margin-bottom:8px}
+ main input:not([type=checkbox]):not([type=radio]),main select{min-height:36px;padding-top:4px;padding-bottom:4px;font-size:14px}
+ main .tile,main .tiles.c2 .tile,main .tiles.c3 .tile{min-height:42px;font-size:12px;padding:4px 10px;border-radius:9px;gap:2px}
+ main .tile svg{width:17px;height:17px}
+ main .card .tiles,main .card .tiles.c2,main .card .tiles.c3{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
+ main .card .tiles .tile{flex:0 0 auto;flex-direction:row;min-width:104px;min-height:36px;margin:0;width:auto}
+ main .card{padding:10px 12px;margin-bottom:8px}main .step{min-height:32px;font-size:13.5px}
+ main .chips button{min-height:36px}
+ main>.kpi{grid-template-columns:repeat(4,1fr);gap:8px}.kpi button{padding:6px 10px}.kpi b{font-size:24px}
+ main>.btloc{grid-template-columns:repeat(4,1fr)}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -278,9 +295,9 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.17';
+const VER='1.18';
 const TAC_GIA='Lê Việt Long',BAN_QUYEN='Tác giả & bản quyền: Lê Việt Long · 0943889123';
-const LOG=[['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
+const LOG=[['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
 ['1.14','23/12/2026','Chức danh và duyệt đăng ký; bản quyền; bảng di chuyển được; nút Lưu; bảng tích công tác đạt'],
 ['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
 ['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QC; thông báo; bảng theo dõi công tác đạt'],
@@ -441,7 +458,7 @@ function view1(){
   (part!='ht'?group('B. Đổ bê tông','c2',tile('c-bl',I.plus,'Đợt đổ bê tông mới<small>Lấy mẫu + theo dõi</small>','data-a="pour"')+tile('c-sl',I.eye,`Các đợt đã đổ<small>${S.pours.length} đợt</small>`,'data-a="go" data-v="pours"')):'')+
   group((part!='ht'?'C':'B')+'. Vật liệu đưa vào sử dụng','c3',tile('c-bn',I.doc,'Lấy mẫu<small>BMVL-01</small>','data-a="vl" data-v="bblm"')+tile('c-bl',I.doc,'Yêu cầu nghiệm thu<small>BMVL-02</small>','data-a="vl" data-v="pycvt"')+tile('c-gr',I.doc,'Biên bản nghiệm thu<small>BMVL-03</small>','data-a="vl" data-v="bbvt"'))+
   `<button class="btn wide" data-a="list" data-v="all">Xem việc đã tạo (${count(t=>phanOf(t)==part)})</button>`;
- if(screen=='pours') return head(0,'Các đợt đổ bê tông')+`<button class="btn pri wide" data-a="pour">＋ Đợt đổ bê tông mới</button>`+(S.pours.map(p=>`<div class="card" data-pid="${p.id}"><h3>${esc(p.ck)}</h3><div class="mut">${vn(p.date)} · ${p.rows.length} xe · ${total(p)} m³</div><div class="tiles">${tile('c-bl',I.print,'Lấy mẫu',`data-a="pvp" data-v="lm" data-id="${p.id}"`)}${tile('c-or',I.print,'Theo dõi',`data-a="pvp" data-v="td" data-id="${p.id}"`)}${tile('c-sl',I.edit,'Sửa / thêm xe',`data-a="pour" data-id="${p.id}"`)}${tile('c-rd',I.trash,'Xóa',`data-a="pdel" data-id="${p.id}"`).replace('data-a="pdel"','data-a="pourdel"')}</div></div>`).join('')||'<div class="card mut">Chưa có đợt nào.</div>');
+ if(screen=='pours') return head(0,'Các đợt đổ bê tông')+(isQL()?`<div class="chips">${['Đợt đổ','Báo cáo khối lượng'].map((x,i)=>`<button class="${btTab==i?'on':''}" data-a="bttab" data-v="${i}">${x}</button>`).join('')}</div>`:'')+(isQL()&&btTab==1?btView():`<button class="btn pri wide" data-a="pour">＋ Đợt đổ bê tông mới</button>`+(S.pours.map(p=>`<div class="card" data-pid="${p.id}"><h3>${esc(p.ck)}</h3><div class="mut">${vn(p.date)} · ${p.rows.length} xe · ${total(p)} m³</div><div class="tiles">${tile('c-bl',I.print,'Lấy mẫu',`data-a="pvp" data-v="lm" data-id="${p.id}"`)}${tile('c-or',I.print,'Theo dõi',`data-a="pvp" data-v="td" data-id="${p.id}"`)}${tile('c-sl',I.edit,'Sửa / thêm xe',`data-a="pour" data-id="${p.id}"`)}${tile('c-rd',I.trash,'Xóa',`data-a="pdel" data-id="${p.id}"`).replace('data-a="pdel"','data-a="pourdel"')}</div></div>`).join('')||'<div class="card mut">Chưa có đợt nào.</div>'));
  const L=sorted(S.tasks.filter(t=>inPart(t)&&matchF(t)));
  const title=(part=='all'?'':PHAN[part]+' · ')+filterName();
  return head(part=='all'?'home':'pick',title)+'<input id="q" type="search" placeholder="Tìm theo tên, block, hạng mục…" aria-label="Tìm việc" style="margin-bottom:10px">'+(L.length?`<div class="cards">${L.map(card).join('')}</div>`:''||'<div class="card mut">Chưa có đầu việc nào.</div>')+demoBar();
@@ -456,12 +473,41 @@ function view2(){
  if(sub==2) return head(0,c2name())+chips+`<label class="tile c-or" style="margin-bottom:12px">${I.up}Đưa mẫu mới vào<input type="file" hidden id="upTpl" accept=".docx,.doc,.xlsx,.xlsm,.pdf"></label>`+
   '<div class="cards tpl">'+Object.keys(TYPES).map(k=>{const L=S.tpls.filter(t=>t.type==k).sort((a,b)=>b.added-a.added);return L.length?L.map((t,i)=>`<div class="card"><small class="mut">📁 ${TYPES[k]}</small><h3>${esc(t.file)}</h3><div class="mut">${/\.(docx|xlsx)$/i.test(t.file)?(i?'Mẫu cũ, không dùng':'✔ Đang dùng để tự điền'):'Chỉ lưu và tải về, không tự điền'}</div><div class="tiles c2" style="margin:10px 0 0">${tile('c-gr',I.down,'Tải về',`data-a="tget" data-id="${t.id}"`)}${tile('c-rd',I.trash,'Xóa',`data-a="tdel" data-id="${t.id}"`)}</div></div>`).join(''):''}).join('')+'</div>'+
   `<button class="btn sm wide" data-a="trestore">Khôi phục các mẫu ban đầu</button><div class="card mut">Checklist, biên bản lấy mẫu bê tông và phiếu theo dõi đổ bê tông được dựng sẵn trong app, không thay ở kho này.</div><div class="card mut">Để mẫu .docx hoặc .xlsx mới tự điền được, gõ các ô này vào đúng chỗ trong mẫu:<br>{{du_an}} {{goi_thau}} {{dia_diem}} {{chu_dau_tu}} {{tvgs}} {{so_phieu}} {{doi_tuong}} {{vi_tri}} {{gio}} {{noi_lap}} {{ngay}} {{thang}} {{nam}} {{nha_thau}} {{chi_huy}} {{chuc_vu}} {{ma}} {{so}} {{nguoi_nhan}} {{gio_moi}} {{ngay_moi}} {{thang_moi}} {{nam_moi}}</div>`;
- return head(0,c2name())+chips+`<button class="btn pri wide" data-a="doc">＋ Tạo phiếu theo dõi</button>`+(S.docs.map(d=>{const n=d.steps.filter(Boolean).length,t=S.tasks.find(x=>x.id==d.task);return `<div class="card" data-did="${d.id}"><h3>${esc(d.name)}</h3><div class="mut">${vn(d.date)} · ${n}/5 bước</div><div class="bar"><div style="width:${n*20}%"></div></div>${STEPS.map((x,i)=>`<button class="step ${d.steps[i]?'on':''}" data-a="step" data-id="${d.id}" data-v="${i}" aria-pressed="${!!d.steps[i]}"><i>${d.steps[i]?'✓':''}</i>${i+1}. ${x}</button>`).join('')}<div class="tiles c2" style="margin:10px 0 0">${t?tile('c-or',I.print,'In / PDF',`data-a="pv" data-id="${t.id}"`):''}${tile('c-rd',I.trash,'Xóa phiếu',`data-a="ddel" data-id="${d.id}"`)}</div></div>`}).join('')||'<div class="card mut">Chưa có phiếu nào.</div>')+demoBar();
+ return head(0,c2name())+chips+`<button class="btn pri wide" data-a="doc">＋ Tạo phiếu theo dõi</button>`+(S.docs.map(d=>{const n=d.steps.filter(Boolean).length,t=S.tasks.find(x=>x.id==d.task);return `<div class="card" data-did="${d.id}"><h3>${esc(d.name)}</h3><div class="mut">${vn(d.date)} · ${n}/5 bước</div><div class="bar"><div style="width:${n*20}%"></div></div>${STEPS.map((x,i)=>`<button class="step ${d.steps[i]?'on':''}" data-a="step" data-id="${d.id}" data-v="${i}" aria-pressed="${!!d.steps[i]}"><i>${d.steps[i]?'✓':''}</i>${i+1}. ${x}</button>`).join('')}<div class="tiles c3" style="margin:10px 0 0">${tile('c-gr',I.ok,'Lưu',`data-a="dsave"`)}${t?tile('c-or',I.print,'In / PDF',`data-a="pv" data-id="${t.id}"`):''}${tile('c-rd',I.trash,'Xóa phiếu',`data-a="ddel" data-id="${d.id}"`)}</div></div>`}).join('')||'<div class="card mut">Chưa có phiếu nào.</div>')+demoBar();
 }
+let repLoc=null;
+/* ---------- Báo cáo khối lượng bê tông đầu vào ---------- */
+let btTab=0;const BT={ncc:'',ky:'ngay',tu:'',den:''};
+const tenNcc=p=>(p.cc||'').normalize('NFC').trim().replace(/\s+/g,' ')||'Chưa ghi nhà cung cấp';
+const tron=x=>Math.round(x*100)/100;
+function btData(){
+ const all=S.pours,nccs=[...new Map(all.map(p=>tenNcc(p)).sort((a,b)=>(a!==a.toLowerCase())-(b!==b.toLowerCase())).map(x=>[x.toLowerCase(),x])).values()].sort((a,b)=>a.localeCompare(b,'vi'));
+ const L=all.filter(p=>(!BT.ncc||tenNcc(p).toLowerCase()===BT.ncc.toLowerCase())&&(!BT.tu||p.date>=BT.tu)&&(!BT.den||p.date<=BT.den));
+ const kyOf=d=>BT.ky=='ngay'?vn(d):BT.ky=='thang'?'Tháng '+d.slice(5,7)+'/'+d.slice(0,4):'Năm '+d.slice(0,4);
+ const G=new Map(),N=new Map();let dot=0,xe=0,m3=0;
+ for(const p of [...L].sort((a,b)=>(b.date+'').localeCompare(a.date))){const k=kyOf(p.date),t=tenNcc(p).toLowerCase(),kl=total(p);
+  const g=G.get(k+'|'+t)||{ky:k,ncc:nccs.find(x=>x.toLowerCase()===t),dot:0,xe:0,m3:0};g.dot++;g.xe+=p.rows.length;g.m3=tron(g.m3+kl);G.set(k+'|'+t,g);
+  const h=N.get(t)||{ncc:g.ncc,dot:0,xe:0,m3:0};h.dot++;h.xe+=p.rows.length;h.m3=tron(h.m3+kl);N.set(t,h);dot++;xe+=p.rows.length;m3=tron(m3+kl)}
+ return{nccs,L,G:[...G.values()],N:[...N.values()],dot,xe,m3}}
+function btView(){const d=btData(),o=(v,n,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(n)}</option>`,
+ bang=(cot,R,f)=>`<div style="overflow-x:auto"><table class="tr"><tr>${cot.map(c=>`<th>${c}</th>`).join('')}</tr>${R.map(r=>`<tr>${f(r).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ return `<div class="card btloc"><div><label for="bt_ncc">Nhà cung cấp</label><select id="bt_ncc">${o('','Tất cả nhà cung cấp',BT.ncc)}${d.nccs.map(x=>o(x,x,BT.ncc)).join('')}</select></div>
+ <div><label for="bt_ky">Tổng hợp theo</label><select id="bt_ky">${o('ngay','Ngày',BT.ky)}${o('thang','Tháng',BT.ky)}${o('nam','Năm',BT.ky)}</select></div>
+ <div><label for="bt_tu">Từ ngày</label><input type="date" id="bt_tu" value="${BT.tu}"></div><div><label for="bt_den">Đến ngày</label><input type="date" id="bt_den" value="${BT.den}"></div></div>
+ <div class="card"><b>Tổng cộng: ${d.m3} m³</b><div class="mut">${d.dot} đợt đổ · ${d.xe} xe</div></div>
+ ${d.L.length?`<div class="card"><h3>Theo nhà cung cấp</h3>${bang(['Nhà cung cấp','Đợt','Xe','m³'],d.N,r=>[esc(r.ncc),r.dot,r.xe,r.m3])}</div><div class="card"><h3>Chi tiết theo ${BT.ky=='ngay'?'ngày':BT.ky=='thang'?'tháng':'năm'}</h3>${bang(['Thời gian','Nhà cung cấp','Đợt','Xe','m³'],d.G,r=>[r.ky,esc(r.ncc),r.dot,r.xe,r.m3])}</div><button class="btn pri wide" data-a="btx">Tải Excel báo cáo bê tông</button>`:'<div class="card mut">Không có đợt đổ nào trong khoảng đã chọn.</div>'}`}
+function btExcel(){if(!window.XLSX)return toast('Chưa tải được thư viện Excel');const d=btData(),wb=XLSX.utils.book_new();
+ const them=(ten,A,w)=>{const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=w.map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,ten)};
+ them('Theo nhà cung cấp',[['Nhà cung cấp','Số đợt','Số xe','Khối lượng (m³)'],...d.N.map(r=>[r.ncc,r.dot,r.xe,r.m3]),['TỔNG CỘNG',d.dot,d.xe,d.m3]],[40,10,10,18]);
+ them('Theo thời gian',[['Thời gian','Nhà cung cấp','Số đợt','Số xe','Khối lượng (m³)'],...d.G.map(r=>[r.ky,r.ncc,r.dot,r.xe,r.m3])],[16,40,10,10,18]);
+ them('Chi tiết đợt đổ',[['Ngày','Nhà cung cấp','Hạng mục','Cấu kiện','Vị trí','Mác','Số xe','Khối lượng (m³)'],...[...d.L].sort((a,b)=>(a.date+'').localeCompare(b.date)).map(p=>[vn(p.date),tenNcc(p),p.hm,p.ck,p.vt,p.mac,p.rows.length,total(p)])],[12,40,18,30,18,10,8,16]);
+ download(`Be_tong_${today()}.xlsx`,new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+
 function view3(){
  const L=S.tasks.filter(t=>t.date==repDate&&inPart(t)),n=i=>L.filter(t=>t.status==i).length;
  return head(0,esc(S.cfg.tab3))+partBar()+`<label for="rd">Ngày thống kê</label><input type="date" id="rd" value="${repDate}" style="margin-bottom:10px">
- <div class="kpi">${[[2,'var(--ok)'],[3,'var(--bad)'],[1,'var(--blue)'],[0,'#667685']].map(([i,c])=>`<div style="--c:${c}"><b>${n(i)}</b>${STATUS[i]}</div>`).join('')}</div>
+ <div class="kpi">${[[2,'var(--ok)'],[3,'var(--bad)'],[1,'var(--blue)'],[0,'#667685']].map(([i,c])=>`<button type="button" style="--c:${c}" data-a="kpi" data-v="${i}" class="${repLoc===i?'on':''}" aria-pressed="${repLoc===i}"><b>${n(i)}</b>${STATUS[i]}</button>`).join('')}</div>
+ <div class="mut">Bấm vào ô số liệu để xem, in, chia sẻ các phiếu.</div>${repLoc==null?'':(()=>{const K=sorted(L.filter(t=>t.status==repLoc));return `<h2 id="kqLoc">${STATUS[repLoc]}: ${K.length} phiếu</h2>${K.length?`<button class="btn pri wide" data-a="kqin">Xem trước, in, chia sẻ cả ${K.length} phiếu</button><div class="cards">${K.map(card).join('')}</div>`:'<div class="card mut">Không có phiếu nào.</div>'}`})()}
  <div class="card"><b>${L.length} việc trong ngày ${vn(repDate)}</b>${L.filter(t=>t.status==3).map(t=>`<div class="mut">❌ ${esc(t.name)} – ${esc(place(t))}${t.reason||t.note?': '+esc(t.reason||t.note):''}</div>`).join('')}</div>
  <button class="tile c-gr" style="width:100%" data-a="xlsx">${I.down}Tải xuống file Excel (.xlsx)</button><div class="mut">File có trang riêng cho Kết cấu, Hoàn thiện, Hạ tầng; trang tổng hợp theo Block; trang đổ bê tông và ${S.docs.length} phiếu hồ sơ.</div>`;
 }
@@ -681,8 +727,7 @@ function setView(){
  <h2>Chức danh</h2><div class="card">${['chihuy','chihuypho','truongqs','qc','vanphong'].map(k=>`<div class="dmrow"><b>${VAI[k]}</b><span class="mut">có sẵn</span></div>`).join('')}${chucDanh().map((c,i)=>`<div class="dmrow"><b>${esc(c.ten)}</b><span class="mut">quyền như ${VAI[c.muc]}</span><button class="btn sm danger" data-a="cdxoa" data-v="${i}">Xóa</button></div>`).join('')||''}
  <label for="cd_ten">Tên chức danh mới</label><input id="cd_ten" placeholder="VD: Giám sát an toàn"><label for="cd_muc">Quyền giống như</label><select id="cd_muc">${['qc','vanphong','truongqs','chihuypho'].map(k=>`<option value="${k}">${VAI[k]}</option>`).join('')}</select><button class="btn wide" data-a="cdthem" style="margin-top:8px">＋ Thêm chức danh</button></div>
  <h2>Thông tin chung của dự án</h2><form id="cf" class="card">${F.map(([k,l])=>`<label for="c_${k}">${l}</label><input id="c_${k}" data-k="${k}" value="${esc(S.cfg[k])}">`).join('')}
- <label for="c_nt">Nhà thầu (mỗi dòng: Tên công ty | Người đại diện | Chức vụ | Mã số phiếu)</label><textarea id="c_nt" data-k="nt" rows="6">${esc(S.cfg.nt)}</textarea>
- <button class="btn pri wide" style="margin-top:12px">Lưu thông tin dự án</button></form>`;
+ <label for="c_nt">Nhà thầu (mỗi dòng: Tên công ty | Người đại diện | Chức vụ | Mã số phiếu)</label><textarea id="c_nt" data-k="nt" rows="6">${esc(S.cfg.nt)}</textarea></form>`;
 }
 
 /* ---------- Số phiếu tự động: đánh theo ngày in, riêng từng loại phiếu ---------- */
@@ -1150,6 +1195,11 @@ document.addEventListener('click',async e=>{
  else if(a=='make')makeForm(id);
  else if(a=='xlsx'){if(!window.XLSX)return toast('Chưa tải được thư viện Excel, kiểm tra mạng');download(`Nghiem_thu_${today()}.xlsx`,workbook())}
  else if(a=='photo'){const u=await fget(v);open_(`<img alt="Ảnh hiện trường" style="width:100%" src="${esc(u)}"><div class="row"><button class="btn" data-a="close">Đóng</button><button class="btn" data-a="pdel" data-id="${id}" data-v="${v}">Xóa ảnh</button></div>`)}
+ else if(a=='dsave'){save();toast('Đã lưu phiếu theo dõi')}
+ else if(a=='kpi'){repLoc=repLoc===+v?null:+v;render();document.getElementById('kqLoc')?.scrollIntoView({block:'start'})}
+ else if(a=='kqin')preview(sorted(S.tasks.filter(t=>t.date==repDate&&inPart(t)&&t.status==repLoc)).map(t=>t.id));
+ else if(a=='bttab'){btTab=+v;render()}
+ else if(a=='btx')btExcel();
  else if(a=='pdel'){t.photos=t.photos.filter(p=>p!=v);if(t.cp)t.cp=t.cp.filter(p=>p!=v);fdel(v);save();close_();render()}
  else if(a=='tdel'){const x=S.tpls.find(y=>y.id==id);ask(`Xóa mẫu “${x.file}”?`,'Xóa',()=>{S.tpls=S.tpls.filter(y=>y!==x);fdel('tpl_'+id);save();render()})}
  else if(a=='tget'){const x=S.tpls.find(y=>y.id==id),buf=await tplBytes(x);if(!buf)return toast('Không còn tệp này trong máy');download(x.file,new Blob([buf]))}
@@ -1161,6 +1211,7 @@ document.addEventListener('change',async e=>{const el=e.target;
  else if(el.dataset.pick){el.checked?picked.add(el.dataset.pick):picked.delete(el.dataset.pick);render()}
  else if(el.dataset.opt){S.print[el.dataset.opt]=['gap','fit','margin'].includes(el.dataset.opt)?el.value:+el.value;save();redraw()}
  else if(el.id=='upBak'&&el.files[0]){restore(el.files[0]);el.value=''}
+ else if(el.id?.startsWith('bt_')){BT[el.id.slice(3)]=el.value;render()}
  else if(el.id=='rd'){repDate=el.value||today();render()}
  else if(el.id=='upTpl'&&el.files[0]){const f=el.files[0],buf=await f.arrayBuffer();
   open_(`<h2>Mẫu mới: ${esc(f.name)}</h2><label for="ty">Đây là loại mẫu nào?</label><select id="ty">${Object.entries(TYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><div class="row"><button class="btn" data-a="close">Hủy</button><button class="btn pri" id="ok">Đưa vào kho</button></div>`);
@@ -1392,7 +1443,7 @@ function duyetView(){const L=dsVai().filter(([v])=>{const k=tach(v)[0];return k!
  return head(0,'Duyệt đăng ký')+(cho.map(u=>`<div class="card"><b>${esc(u.hoTen)}</b> <span class="mut">${esc(u.phone)}</span><label>Chức danh</label><select data-duyet="${esc(u.id)}">${optVai('qc|',L)}</select></div>`).join('')||'<div class="card mut">Không có ai đang chờ duyệt.</div>')}
 /* ----- nút Lưu cuối trang ----- */
 const veDau=()=>{scrollTo(0,0);const m=$('#main');if(m)m.scrollTop=0};
-const coLuu=()=>screen==='set'||screen==='dm'||screen==='ui'||(screen==='duyet'&&cho.length)||(tab===1&&sub===1&&!['set','dm','ui','duyet','more','list','check','track','noti'].includes(screen));
+const coLuu=()=>screen==='set'||screen==='dm'||screen==='ui'||(screen==='duyet'&&cho.length)||false;
 async function luuTrang(){
  try{
   if(screen==='set'){const f=$('#cf');if(f)for(const i of f.querySelectorAll('[data-k]'))S.cfg[i.dataset.k]=i.value;
