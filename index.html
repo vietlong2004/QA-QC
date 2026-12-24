@@ -323,8 +323,10 @@ S.cfg.nt=S.cfg.nt.split('\n').map((l,i)=>l.split('|').length<4&&['TACC','ĐTXL-A
 function save(){window.queueSync?.();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memoryOnly){memoryOnly=true;toast('Không lưu được vào máy: dữ liệu sẽ mất khi đóng trang')}}}
 const mem=new Map();let dbP;
 function idb(){return dbP||(dbP=new Promise(r=>{try{const q=indexedDB.open('qc_files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}))}
-async function fput(k,v){mem.set(k,v);const d=await idb();if(d)await new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=t.onerror=t.onabort=r})}
-async function fget(k){if(mem.has(k))return mem.get(k);const d=await idb();if(!d)return;const v=await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()});if(v!==undefined||!/^(ph|cp)_/.test(k))return v;const x=await remotePhoto(k);if(x)await fput(k,x);return x}
+async function fput(k,v){mem.set(k,v);for(let n=0;n<2;n++){const d=await idb();if(!d)return;try{await new Promise(r=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=t.onerror=t.onabort=r});return}catch(e){dbP=null}}}
+async function fget(k){if(mem.has(k))return mem.get(k);let v;
+ for(let n=0;n<2;n++){const d=await idb();if(!d)break;try{v=await new Promise((r,j)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});break}catch(e){dbP=null}}  /* iPhone hay ngắt kho tệp sau khi tắt màn hình: mở lại */
+ if(v!==undefined||!/^(ph|cp)_/.test(k))return v;const x=await remotePhoto(k);if(x)await fput(k,x);return x}
 async function fdel(k){mem.delete(k);const d=await idb();if(d)d.transaction('f','readwrite').objectStore('f').delete(k)}
 
 /* ---------- Tiện ích giao diện ---------- */
@@ -343,9 +345,9 @@ const CL_HN={'Cống, hố ga thoát nước':['Tim tuyến, cao độ đáy','L
 const RE_HT=/(?<!\p{L})(trát|ốp|lát|sơn|bả|cán|xây(?! dựng)|lưới|trần|cửa|chống thấm|thạch cao|lan can|hoàn thiện)(?!\p{L})/iu;
 const guess=x=>RE_HT.test((x||'').normalize('NFC'))?'ht':'tho';
 const phanOf=t=>t.phan||guess(t.ct||t.name);
-const VER='1.31';
+const VER='1.32';
 const TAC_GIA='Lê Việt Long',BAN_QUYEN='Tác giả & bản quyền: Lê Việt Long · 0943889123';
-const LOG=[['1.31','24/12/2026','Mục Cài đặt ở menu dưới có nút Thoát tài khoản; nút bấm cân đối, có màu; cắt bản vẽ ngay khi nạp'],['1.30','24/12/2026','Máy vừa cập nhật tự tải lại toàn bộ dữ liệu chung, không sót bản vẽ, nhật ký, sổ lỗi'],['1.29','23/12/2026','Nạp bản vẽ PDF, thư mục theo hạng mục, tự đưa mặt bằng vào checklist'],['1.28','23/12/2026','Trang chủ mới dạng ô lớn; tìm kiếm chung; nhật ký công trường; biểu đồ thống kê; đánh dấu lỗi trên bản vẽ'],['1.27','23/12/2026','Sửa trang in bị trống, bỏ tên chen giữa trang; thêm Sổ lỗi tồn tại, ô tổng quan, nhân bản phiếu'],['1.26','23/12/2026','Bỏ hàng tên thừa; tự điền tiêu chuẩn, số biên bản; thêm đầu việc'],['1.25','23/12/2026','Mẫu checklist theo hạng mục; bấm In / xuất PDF mở xem trước; xếp lại trang chủ'],['1.24','23/12/2026','Việc hôm nay lên đầu nhóm; chừa chỗ ký ở biên bản; lọc kho theo ngày'],['1.23','23/12/2026','Gợi ý đầu việc theo hạng mục; điện thoại tự căn A4; chọn người ký trong phiếu nhập'],['1.22','23/12/2026','Chặn giờ mời không trước giờ nghiệm thu; bỏ hồ sơ của việc đã xóa; phân trang A4 có số trang'],['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
+const LOG=[['1.32','24/12/2026','Bản vẽ tải ổn định hơn; cắt mặt bằng ngay tại checklist, phóng to khi khoanh; mặt bằng nằm trong ô Sơ họa'],['1.31','24/12/2026','Mục Cài đặt ở menu dưới có nút Thoát tài khoản; nút bấm cân đối, có màu; cắt bản vẽ ngay khi nạp'],['1.30','24/12/2026','Máy vừa cập nhật tự tải lại toàn bộ dữ liệu chung, không sót bản vẽ, nhật ký, sổ lỗi'],['1.29','23/12/2026','Nạp bản vẽ PDF, thư mục theo hạng mục, tự đưa mặt bằng vào checklist'],['1.28','23/12/2026','Trang chủ mới dạng ô lớn; tìm kiếm chung; nhật ký công trường; biểu đồ thống kê; đánh dấu lỗi trên bản vẽ'],['1.27','23/12/2026','Sửa trang in bị trống, bỏ tên chen giữa trang; thêm Sổ lỗi tồn tại, ô tổng quan, nhân bản phiếu'],['1.26','23/12/2026','Bỏ hàng tên thừa; tự điền tiêu chuẩn, số biên bản; thêm đầu việc'],['1.25','23/12/2026','Mẫu checklist theo hạng mục; bấm In / xuất PDF mở xem trước; xếp lại trang chủ'],['1.24','23/12/2026','Việc hôm nay lên đầu nhóm; chừa chỗ ký ở biên bản; lọc kho theo ngày'],['1.23','23/12/2026','Gợi ý đầu việc theo hạng mục; điện thoại tự căn A4; chọn người ký trong phiếu nhập'],['1.22','23/12/2026','Chặn giờ mời không trước giờ nghiệm thu; bỏ hồ sơ của việc đã xóa; phân trang A4 có số trang'],['1.21','23/12/2026','Phiếu vừa khung điện thoại; báo lỗi nhập liệu cụ thể; hồ sơ xếp theo Block, Hạng mục và đủ biên bản theo bước'],['1.20','23/12/2026','Sắp xếp lại theo quy trình và màu nhóm; Kho hồ sơ có tìm kiếm; nút xem, sửa, chia sẻ, PDF, in; mọi bộ phận quyền như KTHT'],['1.19','23/12/2026','Tự nhập đầu việc và nội dung checklist; thêm mẫu gợi ý hoàn thiện'],['1.18','23/12/2026','Báo cáo bấm ô xem, in phiếu; báo cáo khối lượng bê tông theo nhà cung cấp; nút gọn trên máy tính'],['1.17','23/12/2026','Sửa nút in trên điện thoại; mở app nhanh hơn; chữ ô nhập màu đen; viết hoa họ tên; mật khẩu gốc; tách xây và trát'],['1.16','23/12/2026','Lưu phiếu là xem trước; sửa trực tiếp trên bản xem trước; các bộ phận xem lại, in phiếu'],['1.15','23/12/2026','Bỏ nút menu trên điện thoại; thêm chức danh; bảng phụ di chuyển; bớt nút trùng'],
 ['1.14','23/12/2026','Chức danh và duyệt đăng ký; bản quyền; bảng di chuyển được; nút Lưu; bảng tích công tác đạt'],
 ['1.13','22/12/2026','Khóa phóng to màn hình; chỉ trang xem in được phóng to; xóa phiếu lỗi và tạo lại'],
 ['1.12','22/12/2026','Tách Kết cấu và Hoàn thiện; gợi ý gọn; Trưởng QC; thông báo; bảng theo dõi công tác đạt'],
@@ -412,7 +414,7 @@ function render(){
  const c=S.cfg;$('#hTitle').textContent=c.app;$('#hSub').textContent=c.du_an;
  $('#nav').innerHTML=[['home',I.home,'Trang chủ','data-a="tab" data-v="0"'],['cv',I.list,'Công việc','data-a="go" data-v="g-cv"'],['vl',I.doc,'Vật liệu','data-a="go" data-v="g-vl"'],['bt',I.up,'Bê tông','data-a="go" data-v="g-bt"'],['lt',I.ok,'Lưu trữ','data-a="go" data-v="g-lt"'],['tl',I.gear,'Cài đặt','data-a="go" data-v="g-tl"']].map(([k,i,n,at])=>`<button class="n-${k}${nh==k?' on':''}" ${at}>${i}${n}</button>`).join('');
  $('#main').innerHTML=[view1,view2,view3,view4][tab]();
- document.querySelectorAll('img[data-p]').forEach(async i=>{const u=await fget(i.dataset.p);if(u)i.src=u});
+ hydrate();
  sideMenu();
 }
 const demoBar=()=>[...S.tasks,...S.docs].some(x=>x.demo)?`<button class="btn sm wide" data-a="nodemo">Xóa các dòng ví dụ</button>`:'';
@@ -701,7 +703,13 @@ function taskForm(id,then='gm'){
   if(!old){hist.push(snap());apply({tab:0,screen:'list',filter:'all'});render()}
   if(make)then=='gm'?preview([x.id]):useFor(then,x.id)};
 }
-const hydrate=()=>document.querySelectorAll('img[data-p]').forEach(async i=>{const u=await fget(i.dataset.p);if(u)i.src=u});
+async function napAnh(i,lan=0){let u;try{u=await fget(i.dataset.p)}catch(e){}
+ if(u){i.src=u;return}
+ if(lan<4&&i.isConnected){i.alt='Đang tải ảnh…';setTimeout(()=>napAnh(i,lan+1),2000*(lan+1))}else{i.alt='Chưa tải được ảnh. Bấm vào đây để tải lại';i.addEventListener('click',()=>napAnh(i),{once:true})}}
+const hydrate=()=>document.querySelectorAll('img[data-p]').forEach(i=>napAnh(i));
+/* khoanh mặt bằng cho một công việc từ ảnh bản vẽ gốc */
+async function catBV(id,sau){const t=S.tasks.find(x=>x.id==id),d=t&&bvCua(t);if(!d)return toast('Công việc này chưa có bản vẽ phù hợp');toast('Đang mở bản vẽ…');const u=await fget(d.photos[0]);if(!u)return toast('Chưa tải được bản vẽ. Kiểm tra mạng rồi bấm lại');
+ catAnh({data:u,w:d.w,h:d.h},async r=>{if(r){const k='ph_'+uid();await fput(k,r.data);t.bvImg=k;t.bvWH=[r.w,r.h];t.bvc=d.id}else delete t.bvImg;save();sau&&sau()})}
 const thumbs=(t,list,alt)=>`<div class="thumbs">${(list||[]).map(p=>`<img data-p="${p}" alt="${alt}" data-a="photo" data-id="${t.id}" data-v="${p}">`).join('')}</div>`;
 /* ---------- Tìm kiếm chung ---------- */
 let timQ='';
@@ -756,39 +764,32 @@ function bvDiem(d,t){const l=phanOf(t)=='hn'?'Hạ tầng':loaiCua((t.ct||t.name
 const bvHop=t=>S.bv.map(d=>[bvDiem(d,t),d]).filter(x=>x[0]>=3).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 const bvCua=t=>t.bvc=='none'?null:S.bv.find(d=>d.id==t.bvc)||bvHop(t)[0];
 function bvChon(t){const h=bvHop(t);return `<option value="">Tự chọn: ${esc(h[0]?.ten||'chưa có bản vẽ phù hợp')}</option><option value="none" ${t.bvc=='none'?'selected':''}>Không đưa vào</option>${[...h,...S.bv.filter(d=>!h.includes(d))].map(d=>`<option value="${d.id}" ${t.bvc==d.id?'selected':''}>${esc(d.ten)}</option>`).join('')}`}
-function clAnh(t){const d=bvCua(t);if(!d)return '';const key=t.bvImg||d.photos[0],[w,h]=(t.bvImg?t.bvWH:[d.w,d.h])||[],k=w?Math.min(600/w,280/h):0;
- return `<tr><td colspan="2"><img data-p="${key}" alt="Mặt bằng" style="display:block;margin:0 auto;${k?`width:${Math.round(w*k)}px;height:${Math.round(h*k)}px`:'max-width:100%;height:280px'}"><i>Trích bản vẽ: ${esc(d.ten)}</i></td></tr>`}
+function clAnh(t){const d=bvCua(t);if(!d)return '';const key=t.bvImg||d.photos[0],[w,h]=(t.bvImg?t.bvWH:[d.w,d.h])||[],k=w?Math.min(640/w,340/h):0;
+ return `<img data-p="${key}" alt="Mặt bằng" style="display:block;margin:4px auto;${k?`width:${Math.round(w*k)}px;height:${Math.round(h*k)}px`:'max-width:100%;height:300px'}"><i>Trích bản vẽ: ${esc(d.ten)}</i>`}
 function bvTask(id){const t=S.tasks.find(x=>x.id==id),d=bvCua(t),h=bvHop(t);
  open_(`<h2>Bản vẽ của công việc</h2><div class="mut">${esc(t.name)}</div>${d?`<p><b>Đang đưa vào checklist:</b> ${esc(d.ten)}${t.bvImg?' (đã cắt vùng)':''}</p><img data-p="${t.bvImg||d.photos[0]}" style="width:100%" alt="Mặt bằng"><div class="row"><button class="btn" data-a="bvmo" data-id="${d.id}">Mở bản vẽ</button><button class="btn pri" data-a="bvcat" data-id="${id}">✂ Cắt đúng vị trí</button></div>`:'<div class="card mut">Chưa tìm được bản vẽ đúng khối nhà và tầng. Vào “Bản vẽ và lỗi” để nạp, hoặc chọn tay trong Checklist.</div>'}
  ${h.length>1?'<h3>Bản vẽ phù hợp khác</h3>'+h.filter(x=>x!==d).map(x=>`<button class="btn wide" data-a="bvmo" data-id="${x.id}">${esc(x.ten)}</button>`).join(''):''}`);hydrate()}
-async function bvCat(id){const t=S.tasks.find(x=>x.id==id),d=bvCua(t),u=await fget(d.photos[0]);if(!u)return toast('Chưa tải được ảnh bản vẽ');
- open_(`<h2>Kéo ngón tay khoanh vùng cần lấy</h2><div id="cat" style="position:relative;touch-action:none;user-select:none"><img src="${esc(u)}" style="width:100%;display:block;pointer-events:none" alt="Bản vẽ"><div id="khung" style="position:absolute;border:3px solid #c62828;display:none;pointer-events:none"></div></div><div class="row"><button class="btn" id="c_bo">Lấy cả bản vẽ</button><button class="btn pri" id="c_ok">Lấy vùng này</button></div>`);
- const k=$('#cat');let p0,R;const pt=e=>{const r=k.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
- k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);p0=pt(e);R=null};
- k.onpointermove=e=>{if(!p0)return;const q=pt(e);R=[Math.min(p0[0],q[0]),Math.min(p0[1],q[1]),Math.abs(q[0]-p0[0]),Math.abs(q[1]-p0[1])];Object.assign($('#khung').style,{display:'block',left:R[0]*100+'%',top:R[1]*100+'%',width:R[2]*100+'%',height:R[3]*100+'%'})};
- k.onpointerup=()=>p0=null;
- $('#c_bo').onclick=()=>{delete t.bvImg;save();bvTask(id)};
- $('#c_ok').onclick=async()=>{if(!R||R[2]<.02||R[3]<.02)return toast('Hãy khoanh một vùng trên bản vẽ');const im=k.querySelector('img'),W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');
-  c.width=Math.round(R[2]*W);c.height=Math.round(R[3]*H);c.getContext('2d').drawImage(im,R[0]*W,R[1]*H,c.width,c.height,0,0,c.width,c.height);
-  const key='ph_'+uid();await fput(key,c.toDataURL('image/jpeg',.88));t.bvImg=key;t.bvWH=[c.width,c.height];t.bvc=d.id;save();bvTask(id);toast('Đã đưa vùng này vào checklist')}}
+const bvCat=id=>catBV(id,()=>{bvTask(id);toast('Đã cập nhật mặt bằng trong checklist')});
 /* khoanh vùng trên ảnh, phủ lên trên bảng đang mở nên không mất nội dung đã sửa; xong(null) = lấy cả trang */
 function catAnh(goc,xong){const o=document.createElement('div');o.id='catO';o.style.cssText='position:fixed;inset:0;z-index:60;background:#111;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px';
- o.innerHTML=`<b style="color:#fff;text-align:center">Kéo ngón tay khoanh vùng cần lấy</b><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden"><div id="k2" style="position:relative;touch-action:none;user-select:none;line-height:0"><img src="${goc.data}" alt="Bản vẽ" style="max-width:calc(100vw - 20px);max-height:calc(100vh - 210px);pointer-events:none"><div id="kh2" style="position:absolute;border:3px solid #ff3b30;display:none;pointer-events:none"></div></div></div>
- <div style="display:flex;gap:8px"><button class="btn" id="k_huy" style="flex:1">Hủy</button><button class="btn" id="k_ca" style="flex:1">Cả trang</button><button class="btn pri" id="k_ok" style="flex:1">Lấy vùng này</button></div>`;
+ o.innerHTML=`<b style="color:#fff;text-align:center">Kéo ngón tay khoanh vùng cần lấy</b><div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden"><div id="k2" style="position:relative;touch-action:none;user-select:none;line-height:0"><img src="${goc.data}" alt="Bản vẽ" style="width:auto;height:auto;min-width:min(calc(100vw - 20px),${Math.round((goc.w||2000)*(innerHeight-230)/(goc.h||1400))}px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 230px);pointer-events:none"><div id="kh2" style="position:absolute;border:3px solid #ff3b30;display:none;pointer-events:none"></div></div></div>
+ <div style="display:flex;gap:8px"><button class="btn" id="k_huy" style="flex:1">Hủy</button><button class="btn" id="k_ca" style="flex:1">Cả trang</button><button class="btn" id="k_to" style="flex:1">🔍 Phóng to</button><button class="btn pri" id="k_ok" style="flex:1">Lấy vùng này</button></div>`;
  document.body.appendChild(o);const k=o.querySelector('#k2');let p0,R;const pt=e=>{const r=k.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
  k.onpointerdown=e=>{e.preventDefault();k.setPointerCapture(e.pointerId);p0=pt(e);R=null};
  k.onpointermove=e=>{if(!p0)return;const q=pt(e);R=[Math.min(p0[0],q[0]),Math.min(p0[1],q[1]),Math.abs(q[0]-p0[0]),Math.abs(q[1]-p0[1])];Object.assign(o.querySelector('#kh2').style,{display:'block',left:R[0]*100+'%',top:R[1]*100+'%',width:R[2]*100+'%',height:R[3]*100+'%'})};
  k.onpointerup=()=>p0=null;
  o.querySelector('#k_huy').onclick=()=>o.remove();
  o.querySelector('#k_ca').onclick=()=>{o.remove();xong(null)};
- o.querySelector('#k_ok').onclick=()=>{if(!R||R[2]<.02||R[3]<.02)return toast('Hãy khoanh một vùng trên bản vẽ');const im=k.querySelector('img'),W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');
-  c.width=Math.round(R[2]*W);c.height=Math.round(R[3]*H);c.getContext('2d').drawImage(im,R[0]*W,R[1]*H,c.width,c.height,0,0,c.width,c.height);o.remove();xong({data:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height})}}
+ const lay=()=>{if(!R||R[2]<.02||R[3]<.02){toast('Hãy khoanh một vùng trên bản vẽ');return}const im=k.querySelector('img'),W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');
+  c.width=Math.round(R[2]*W);c.height=Math.round(R[3]*H);c.getContext('2d').drawImage(im,R[0]*W,R[1]*H,c.width,c.height,0,0,c.width,c.height);return {data:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height}};
+ o.querySelector('#k_ok').onclick=()=>{const r=lay();if(r){o.remove();xong(r)}};
+ o.querySelector('#k_to').onclick=()=>{const r=lay();if(r){o.remove();catAnh(r,x=>xong(x||r))}}}
 /* nạp tệp PDF hoặc ảnh: mỗi trang là một bản vẽ */
 async function bvNap(files){bvMoi=[];
  for(const f of files){const goc=f.name.replace(/\.[^.]+$/,'');
   try{if(/\.pdf$/i.test(f.name)||f.type=='application/pdf'){if(!window.pdfjsLib)return toast('Chưa tải được thư viện đọc PDF');
      const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,n=Math.min(doc.numPages,60);if(doc.numPages>60)toast('Chỉ lấy 60 trang đầu');
-     for(let i=1;i<=n;i++){toast(`Đang đọc ${goc}: trang ${i}/${n}`);const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:2200/Math.max(v1.width,v1.height)}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+     for(let i=1;i<=n;i++){toast(`Đang đọc ${goc}: trang ${i}/${n}`);const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:3000/Math.max(v1.width,v1.height)}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
       const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;
       const chu=(await pg.getTextContent()).items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').normalize('NFC'),mb=chu.match(/M[ẶA]T B[ẰA]NG[^\n]{0,60}/i);
       const ten=mb?mb[0].trim().replace(/\s+/g,' '):goc+(n>1?' - trang '+i:'');
@@ -908,13 +909,14 @@ function clForm(id){
  open_(`<h2>Checklist kiểm tra</h2><div class="mut">${esc(t.name)}</div><label for="cct">Chọn mẫu checklist</label><select id="cct">${dsMau()}<option value="__het">▼ Xem đầu việc khác</option></select>
  <div id="tu"><label for="cten">Tên đầu việc</label><input id="cten" value="${esc(dangTu?ct:tenViec(t))}"></div>
  <div id="cli"></div><label for="add">Tự thêm nội dung kiểm tra (mỗi dòng một mục)</label><textarea id="add" rows="2" placeholder="Gõ nội dung rồi bấm Thêm"></textarea><button type="button" class="btn wide" id="addb" style="margin-top:6px">＋ Thêm vào danh sách</button>
- <label for="bvc">Mặt bằng đưa vào checklist</label><select id="bvc">${bvChon(t)}</select>
+ <label for="bvc">Mặt bằng đưa vào checklist</label><select id="bvc">${bvChon(t)}</select><button type="button" class="btn wide" id="clcat">✂ Cắt mặt bằng cần kiểm tra</button>
  ${field('yk','Ý kiến khác',t.yk,'area')}<div class="row"><button type="button" class="btn" data-a="close">Hủy</button><button type="button" class="btn pri" id="clok">Lưu và xem trước</button></div>`);
  const paint=()=>{let g='';$('#tu').hidden=$('#cct').value!=='__tu';$('#cli').innerHTML=items.map((x,i)=>`${x.g&&x.g!=g?`<h2 style="margin:12px 0 0">${esc(g=x.g)}</h2>`:''}<div class="clrow"><div class="row" style="align-items:flex-start"><b style="flex:1">${i+1}. ${esc(x.n)}</b><button type="button" class="btn sm" style="flex:none" data-xoa="${i}" aria-label="Xóa mục ${i+1}">✕</button></div><div class="row"><button type="button" class="ok ${x.r==1?'on':''}" data-i="${i}" data-r="1">Đạt</button><button type="button" class="no ${x.r==2?'on':''}" data-i="${i}" data-r="2">Không đạt</button></div></div>`).join('')||'<div class="mut">Chọn mẫu checklist, hoặc tự gõ nội dung vào ô bên dưới.</div>'};paint();
  const them=()=>{const L=$('#add').value.split('\n').map(x=>x.trim()).filter(Boolean);L.forEach(n=>items.push({n,r:0,tay:1}));$('#add').value='';if(L.length)paint();return L.length};
  $('#cct').onchange=()=>{const v=$('#cct').value;if(v==='__het'){het=true;$('#cct').innerHTML=dsMau();$('#cct').value=ct;return}const tay=items.filter(x=>x.tay);ct=v==='__tu'?'':v;items=[...copy(ct),...tay];paint();if(v==='__tu')$('#cten').focus()};
  $('#cli').onclick=e=>{const d=e.target.closest('[data-xoa]');if(d){e.stopPropagation();items.splice(+d.dataset.xoa,1);return paint()}const b=e.target.closest('[data-i]');if(!b)return;const x=items[+b.dataset.i];x.r=x.r==+b.dataset.r?0:+b.dataset.r;paint()};
  $('#addb').onclick=()=>{if(!them()){toast('Gõ nội dung vào ô trước');$('#add').focus()}};
+ $('#clcat').onclick=()=>{const c=$('#bvc').value;if(c!==(t.bvc||'')){t.bvc=c;delete t.bvImg}catBV(id,()=>toast('Đã chọn vùng. Bấm Lưu và xem trước'))};
  $('#clok').onclick=()=>{{const c=$('#bvc').value;if(c!==(t.bvc||'')){t.bvc=c;delete t.bvImg}};them();if($('#cct').value==='__tu'){ct=$('#cten').value.trim();if(!ct)return void baoLoi([['#cten','Chưa nhập Tên đầu việc.']])}
   if(!items.length)return void baoLoi([['#add','Chưa có nội dung kiểm tra. Chọn mẫu hoặc gõ nội dung.']]);t.cl=items;t.clct=ct;t.yk=$('#x_yk').value.trim();save();close_();render();preview([id],'cl')};
 }
@@ -1183,7 +1185,7 @@ function clBlocks(t){
  return[p('PHỤ LỤC KIỂM TRA CÔNG TÁC '+esc(title.toUpperCase()),'ct b'),
   p(`Dự án: ${e('du_an')}.\n${e('goi_thau')}\nĐịa điểm xây dựng: ${e('dia_diem')}.`),
   p(`Hạng mục: ${e('hang_muc')}\nCấu kiện: ${esc(t.ck||title)}\nSố: CHECKLIST/${e('ma')}/${e('so')}`),
-  `<table><tr><td colspan="2"><b>VỊ TRÍ, CẤU KIỆN KIỂM TRA</b></td></tr><tr><td style="width:55%;height:120px;text-align:left">Sơ họa mặt bằng cấu kiện kiểm tra:</td><td style="text-align:left">Tên, vị trí cấu kiện kiểm tra:<br>${e('doi_tuong')}</td></tr>${clAnh(t)}</table>`,
+  (a=>`<table><tr><td colspan="2"><b>VỊ TRÍ, CẤU KIỆN KIỂM TRA</b></td></tr>`+(a?`<tr><td colspan="2" style="text-align:left">Tên, vị trí cấu kiện kiểm tra: ${e('doi_tuong')}</td></tr><tr><td colspan="2" style="text-align:left">Sơ họa mặt bằng cấu kiện kiểm tra:${a}</td></tr>`:`<tr><td style="width:55%;height:120px;text-align:left">Sơ họa mặt bằng cấu kiện kiểm tra:</td><td style="text-align:left">Tên, vị trí cấu kiện kiểm tra:<br>${e('doi_tuong')}</td></tr>`)+'</table>')(clAnh(t)),
   p('Căn cứ kiểm tra: Các bản vẽ thiết kế liên quan đã được thẩm tra phê duyệt; bản vẽ thi công liên quan đã được thẩm tra phê duyệt.'),
   `<table data-split class="sm"><tr><th style="width:7%">TT</th><th>Công việc kiểm tra</th><th style="width:15%">Ngày, tháng</th><th style="width:9%">Đạt</th><th style="width:12%">Không đạt</th></tr>${rows}</table>`,
   p(`Ý kiến khác của các bên (nếu có): ${esc(t.yk||(t.status==3?t.reason:'')||'……………………………………………')}`),
@@ -1250,7 +1252,7 @@ function drawPv(){
  $('#pvTop').innerHTML=`<button class="btn sm" data-a="pvx">← Quay lại</button><b>${pvIds.length} phiếu · ${pages.length} trang A4</b><button class="btn sm" data-a="zm" data-v="0.8" aria-label="Thu nhỏ">－</button><button class="btn sm" data-a="zm" data-v="1.25" aria-label="Phóng to">＋</button>${canEditPv()?`<button class="btn sm${pvEdit?' pri':''}" data-a="pvedit">${pvEdit?'💾 Lưu':'✏️ Sửa'}</button>`:''}`;
  if(pvEdit){body.querySelectorAll('[data-k]').forEach(x=>x.contentEditable='true')}body.classList.toggle('pvedit',pvEdit);
  const opt=(k,label,L)=>`<select data-opt="${k}" aria-label="${label}">${L.map(([v,n])=>`<option value="${v}" ${String(o[k])==v?'selected':''}>${n}</option>`).join('')}</select>`;
- $('#pvBot').innerHTML=`<div class="opts"${gonDT?' hidden':''}>${opt('fit','Số trang',[['auto','Trang: tự động'],['one','Ép vừa 1 trang']])+opt('margin','Lề giấy',[['s','Lề chuẩn'],['n','Lề hẹp'],['w','Lề rộng']])+opt('gap','Khoảng ký',Object.entries(SG.gap).map(([k,[n]])=>[k,'Ký: '+n]))+opt('bottom','Vị trí bảng ký',[['0','Ký: theo chữ'],['1','Ký: cuối trang']])+opt('names','Tên người ký',[['1','In tên người ký'],['0','Viết tay']])}</div>
+ $('#pvBot').innerHTML=(pvKind=='cl'&&pvIds.length==1&&S.bv.length?'<button class="btn sm wide" data-a="pvcat">✂ Cắt mặt bằng trong checklist</button>':'')+`<div class="opts"${gonDT?' hidden':''}>${opt('fit','Số trang',[['auto','Trang: tự động'],['one','Ép vừa 1 trang']])+opt('margin','Lề giấy',[['s','Lề chuẩn'],['n','Lề hẹp'],['w','Lề rộng']])+opt('gap','Khoảng ký',Object.entries(SG.gap).map(([k,[n]])=>[k,'Ký: '+n]))+opt('bottom','Vị trí bảng ký',[['0','Ký: theo chữ'],['1','Ký: cuối trang']])+opt('names','Tên người ký',[['1','In tên người ký'],['0','Viết tay']])}</div>
  <div class="tiles" style="margin:8px 0 0;grid-template-columns:repeat(${pvKind=='gm'||pvKind=='doc'?4:3},1fr)">${tile('c-rd',I.down,'Xuất PDF','data-a="pdf"')+tile('c-bl',I.up,'Chia sẻ','data-a="share"')+tile('c-gr',I.print,'In A4','data-a="prn"')+(pvKind=='gm'?tile('c-sl',I.doc,'Tệp Excel','data-a="pvmake"'):pvKind=='doc'?tile('c-sl',I.doc,'Tệp Word','data-a="word"'):'')}</div>`;
  veBo();hydrate();
 }
@@ -1260,6 +1262,7 @@ async function makePdf(){
  if(pvEdit)edCollect();
  if(!window.html2canvas||!window.jspdf){toast('Chưa tải được thư viện PDF, kiểm tra mạng');return}
  toast('Đang tạo PDF…');
+ await Promise.all(pages.flatMap(p=>[...p.querySelectorAll('img[data-p]')]).map(async i=>{if(!i.getAttribute('src')){const u=await fget(i.dataset.p);if(u)i.src=u}if(i.getAttribute('src'))await i.decode().catch(()=>{})}));
  const host=document.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0';document.body.appendChild(host);
  try{const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
   for(let i=0;i<pages.length;i++){const c=pages[i].cloneNode(true);c.style.transform='none';host.replaceChildren(c);
@@ -1525,6 +1528,7 @@ document.addEventListener('click',async e=>{
  else if(a=='pvx'){if(pvEdit){edCollect();pvEdit=false}$('#pv').classList.remove('on')}
  else if(a=='zm'){zoom=Math.max(.3,Math.min(2,zoom*+v));drawPv()}
  else if(a=='pdf')toPdf();
+ else if(a=='pvcat')catBV(pvIds[0],()=>{const c=S.tasks.find(x=>x.id==pvIds[0]);if(pvEdit)toast('Trang đang sửa tay: bấm “Bỏ phần đã sửa” để thấy mặt bằng mới');drawPv()});
  else if(a=='keys')keyHelp();
  else if(a=='acc')accounts();
  else if(a=='thoat')ask('Bạn muốn thoát tài khoản trên máy này?','Thoát',logout);
